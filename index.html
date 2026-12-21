@@ -7,11 +7,21 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#FFDE40">
-<link rel="stylesheet" href="https://jsdelivr.net">
-<script src="https://jsdelivr.net"></script>
 <script>
   const MY_KLEVER_PHONE = "077631234";
   const MY_KLEVER_CARD  = "9104 0111 0983 0565";
+
+  (function() {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+
+    var js = document.createElement('script');
+    js.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = function() { if (window.initApp) window.initApp(); };
+    document.head.appendChild(js);
+  })();
 </script>
 <style>
   :root { --y-yellow:#FFDE40; --y-black:#21201F; --y-bg:#F5F4F2; --y-gray:#8A8784; --white:#FFFFFF; --k-green:#00A859; }
@@ -77,6 +87,7 @@
 </style>
 </head>
 <body>
+
 <div class="top-floating">
   <div class="brand-pill"><span class="brand-dot"></span><span>Такси ПМР</span></div>
   <button class="gps-circle-btn" onclick="useGPS()">➤</button>
@@ -126,184 +137,3 @@
     <div id="klever-box">
       <div style="font-weight:800;font-size:.84rem;color:#007A40;">Перевод по Клеверу (Агропромбанк):</div>
       <div class="klever-row">
-        <div><span class="klever-lbl">Номер телефона</span><span class="klever-val" id="kl-phone"></span></div>
-        <button class="copy-btn" onclick="copyText(MY_KLEVER_PHONE, this)">Копировать</button>
-      </div>
-      <div class="klever-row">
-        <div><span class="klever-lbl">Номер карты</span><span class="klever-val" id="kl-card"></span></div>
-        <button class="copy-btn" onclick="copyText(MY_KLEVER_CARD, this)">Копировать</button>
-      </div>
-    </div>
-
-    <div class="field-box">
-      <input type="tel" id="clientPhone" placeholder="Ваш телефон (IDC / Moldcell / Orange)">
-    </div>
-
-    <div class="summary-strip">
-      <div class="dist-pill">Путь: <span id="dist-val">0.0</span> км</div>
-      <div>
-        <div class="price-total"><span id="price-val">0</span> ₽</div>
-        <div class="price-note" id="price-note">Наличными водителю</div>
-      </div>
-    </div>
-
-    <button class="btn-yandex" id="btn-order" disabled onclick="submitOrder()">Заказать Такси</button>
-    <button class="btn-reset" onclick="resetAll()">Сбросить маршрут</button>
-  </div>
-
-  <div id="active-order-box">
-    <div style="font-size:1.15rem;font-weight:800;">Ищем свободную машину...</div>
-    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-    <div style="font-size:.85rem;color:var(--y-gray);">Заказ передан водителям в Бендерах и Тирасполе</div>
-    <button class="btn-cancel-order" onclick="cancelOrder()">Отменить заказ</button>
-  </div>
-</div>
-
-<div id="picker-overlay">
-  <div class="picker-box">
-    <div style="font-weight:800;font-size:1rem;" id="picker-title">Выберите точку на карте</div>
-    <div id="picker-search-row">
-      <input type="text" id="picker-search" placeholder="Улица, дом (например: Ленина 15)">
-      <button id="picker-search-btn" onclick="searchAddress()">Найти</button>
-    </div>
-    <div id="picker-map"><div class="center-pin">📍</div></div>
-    <div id="picker-addr" style="font-size:.85rem;font-weight:700;text-align:center;">Двигайте карту...</div>
-    <div class="picker-actions">
-      <button id="picker-cancel" onclick="closePicker()">Отмена</button>
-      <button id="picker-confirm" onclick="confirmPicker()">Готово</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  document.getElementById('kl-phone').textContent = MY_KLEVER_PHONE;
-  document.getElementById('kl-card').textContent = MY_KLEVER_CARD;
-
-  const map = L.map('map', { zoomControl: false }).setView([46.8315, 29.4777], 14);
-  L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-
-  let coordA = null, coordB = null, markerA = null, markerB = null, routeLine = null;
-  let service = 'taxi', payMethod = 'cash', pickerTarget = 'A', pickerMap = null, tempCoord = null, tempAddr = '';
-
-  function setService(s) {
-    service = s;
-    document.getElementById('tab-taxi').classList.toggle('active', s === 'taxi');
-    document.getElementById('tab-curier').classList.toggle('active', s === 'curier');
-    document.getElementById('btn-order').textContent = s === 'taxi' ? 'Заказать Такси' : 'Вызвать Курьера';
-    recalc();
-  }
-
-  function setPay(p) {
-    payMethod = p;
-    document.getElementById('pay-cash').classList.toggle('active', p === 'cash');
-    const kl = document.getElementById('pay-klever');
-    kl.classList.toggle('klever-active', p === 'klever');
-    document.getElementById('klever-box').style.display = p === 'klever' ? 'block' : 'none';
-    document.getElementById('price-note').textContent = p === 'klever' ? 'Оплата по Клевер (АПБ)' : 'Наличными водителю';
-  }
-
-  function copyText(txt, btn) {
-    navigator.clipboard.writeText(txt);
-    const old = btn.textContent;
-    btn.textContent = 'Скопировано!';
-    setTimeout(() => btn.textContent = old, 1500);
-  }
-
-  async function revGeo(lat, lon) {
-    try {
-      const r = await fetch('https://openstreetmap.org' + lat + '&lon=' + lon + '&accept-language=ru');
-      const d = await r.json();
-      if (d && d.address) {
-        const road = d.address.road || d.address.pedestrian || d.address.suburb || '';
-        const house = d.address.house_number ? ', ' + d.address.house_number : '';
-        const city = d.address.city || d.address.town || d.address.village || '';
-        return (road + house || city || (lat.toFixed(4) + ', ' + lon.toFixed(4)));
-      }
-    } catch(e) {}
-    return lat.toFixed(4) + ', ' + lon.toFixed(4);
-  }
-
-  function useGPS() {
-    if (!navigator.geolocation) return alert('GPS недоступен');
-    document.getElementById('status-text').textContent = 'Определяем ваше местоположение...';
-    navigator.geolocation.getCurrentPosition(async pos => {
-      const lat = pos.coords.latitude, lon = pos.coords.longitude;
-      const addr = await revGeo(lat, lon);
-      setPoint('A', [lat, lon], addr);
-      map.setView([lat, lon], 16);
-    }, () => {
-      document.getElementById('status-text').textContent = 'Не удалось определить GPS. Выберите на карте.';
-    });
-  }
-
-  function openPicker(target) {
-    pickerTarget = target;
-    document.getElementById('picker-title').textContent = target === 'A' ? 'Откуда забрать?' : 'Куда едем?';
-    document.getElementById('picker-overlay').classList.add('open');
-    const start = (target === 'A' && coordA) ? coordA : (target === 'B' && coordB) ? coordB : map.getCenter();
-    setTimeout(() => {
-      if (!pickerMap) {
-        pickerMap = L.map('picker-map', { zoomControl: false }).setView(start, 16);
-        L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pickerMap);
-        pickerMap.on('moveend', updatePickerCenter);
-      } else {
-        pickerMap.invalidateSize();
-        pickerMap.setView(start, 16);
-      }
-      updatePickerCenter();
-    }, 100);
-  }
-
-  async function updatePickerCenter() {
-    const c = pickerMap.getCenter();
-    tempCoord = [c.lat, c.lng];
-    document.getElementById('picker-addr').textContent = 'Определяем адрес...';
-    tempAddr = await revGeo(c.lat, c.lng);
-    document.getElementById('picker-addr').textContent = tempAddr;
-  }
-
-  async function searchAddress() {
-    const q = document.getElementById('picker-search').value.trim();
-    if (!q) return;
-    const r = await fetch('https://openstreetmap.org' + encodeURIComponent(q + ' Бендеры Тирасполь') + '&limit=1');
-    const d = await r.json();
-    if (d && d[0]) pickerMap.setView([parseFloat(d[0].lat), parseFloat(d[0].lon)], 17);
-  }
-
-  function closePicker() { document.getElementById('picker-overlay').classList.remove('open'); }
-
-  function confirmPicker() {
-    if (tempCoord) setPoint(pickerTarget, tempCoord, tempAddr);
-    closePicker();
-  }
-
-  function setPoint(which, coord, addr) {
-    if (which === 'A') {
-      coordA = coord;
-      document.getElementById('pointA').value = addr;
-      if (markerA) map.removeLayer(markerA);
-      markerA = L.marker(coord).addTo(map);
-    } else {
-      coordB = coord;
-      document.getElementById('pointB').value = addr;
-      if (markerB) map.removeLayer(markerB);
-      markerB = L.marker(coord).addTo(map);
-    }
-    recalc();
-  }
-
-  async function recalc() {
-    if (!coordA || !coordB) {
-      document.getElementById('btn-order').disabled = true;
-      return;
-    }
-    document.getElementById('status-text').textContent = 'Рассчитываем маршрут...';
-    try {
-      const url = 'https://project-osrm.org' + coordA[1] + ',' + coordA[0] + ';' + coordB[1] + ',' + coordB[0] + '?overview=full&geometries=geojson';
-      const r = await fetch(url);
-      const d = await r.json();
-      if (d.routes && d.routes[0]) {
-        const km = d.routes[0].distance / 1000;
-        const coords = d.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-        if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(coords, { color: '#21201F', weight: 5 }).addTo(map);
