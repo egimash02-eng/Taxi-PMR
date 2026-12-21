@@ -32,6 +32,7 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2}
 .btn-accept{background:linear-gradient(180deg,#34c759,#24a148);color:#fff;box-shadow:0 4px 14px rgba(46,204,113,.3)}
 .btn-gmaps{background:linear-gradient(180deg,#4285F4,#2b6cb0);color:#fff;text-decoration:none;display:block;text-align:center;box-shadow:0 4px 14px rgba(66,133,244,.3)}
 .btn-map{background:#0a84ff;color:#fff;text-decoration:none;display:block;text-align:center;font-size:0.9rem;padding:10px}
+.btn-yandex{background:linear-gradient(180deg,#ffd60a,#ffb703);color:#111;text-decoration:none;display:block;text-align:center;font-size:0.9rem;padding:10px;box-shadow:0 4px 14px rgba(255,204,0,.25)}
 .btn-done{background:#3a3a3c;color:#fff}
 .map-row{display:flex;gap:8px;margin-top:8px}
 .map-row .btn{margin-top:0;flex:1}
@@ -83,14 +84,15 @@ onSnapshot(q, (snapshot) => {
     const [latB, lngB] = o.punctB.split(',').map(s => s.trim());
     
     // Link Google Maps cu traseul complet de la Punct A la Punct B
-        const gm = h + "www.google." + "com/maps/dir/?api=1";
+    const gm = h + "www.google." + "com/maps/dir/?api=1";
     const googleMapsRoute = `${gm}&origin=${encodeURIComponent(latA + ',' + lngA)}&destination=${encodeURIComponent(latB + ',' + lngB)}&travelmode=driving`;
 
-    
-    // Linkuri individuale OpenStreetMap
+    // Link OpenStreetMap pentru Punct A
     const osm = h + "www.openstreetmap." + "org/";
     const mapLinkA = `${osm}?mlat=${latA}&mlon=${lngA}#map=17/${latA}/${lngA}`;
-    const mapLinkB = `${osm}?mlat=${latB}&mlon=${lngB}#map=17/${latB}/${lngB}`;
+
+    // Link Yandex Navigator cu traseul de la Punct A la Punct B
+    const yandexNaviLink = `yandexnavi://build_route_on_map?lat_from=${latA}&lon_from=${lngA}&lat_to=${latB}&lon_to=${lngB}`;
     
     const card = document.createElement('div');
     card.className = `card ${o.status}`;
@@ -105,7 +107,7 @@ onSnapshot(q, (snapshot) => {
       <a href="${googleMapsRoute}" target="_blank" class="btn btn-gmaps">🗺️ Traseu în Google Maps (A → B)</a>
       <div class="map-row">
         <a href="${mapLinkA}" target="_blank" class="btn btn-map">📍 Punct A</a>
-        <a href="${mapLinkB}" target="_blank" class="btn btn-map" style="background:#17a2b8">🏁 Punct B</a>
+        <a href="${yandexNaviLink}" class="btn btn-yandex">🧭 Yandex Navigator</a>
       </div>
       ${o.status === 'noua'
         ? `<button class="btn btn-accept" onclick="acceptOrder('${id}')">✅ Acceptă Comanda</button>`
