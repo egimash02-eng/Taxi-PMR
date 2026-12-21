@@ -1,1 +1,231 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Taxi & Curier PMR</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-client.png" />
+  <link rel="icon" type="image/png" href="icon-client.png" />
+  
+  <!-- Harta OpenStreetMap (Leaflet) - Nu blocheaza niciodata ecranul -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
 
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body, html { height: 100%; width: 100%; overflow: hidden; background: #121212; color: #fff; }
+    #map { height: 52%; width: 100%; z-index: 1; background: #e5e3df; }
+    
+    .panel {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 50%;
+      background: #1c1c1e; border-top-left-radius: 20px; border-top-right-radius: 20px;
+      padding: 14px 16px; z-index: 1000; overflow-y: auto;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+    }
+    .title { font-size: 18px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #ffcc00; color: #000; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: 800; }
+    
+    .input-group { margin-bottom: 8px; position: relative; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3a3a3c;
+      background: #2c2c2e; color: #fff; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #ffcc00; }
+
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .card {
+      flex: 1; background: #2c2c2e; border: 2px solid transparent; border-radius: 12px;
+      padding: 10px; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .card.active { border-color: #ffcc00; background: #383526; }
+    .card-title { font-weight: 700; font-size: 14px; }
+    .card-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+    .pay-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .pay-btn {
+      flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #3a3a3c;
+      background: #2c2c2e; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .pay-btn.active { background: #28a745; border-color: #28a745; color: #fff; }
+
+    .price-box {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #252528; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .price-val { font-size: 20px; font-weight: 800; color: #ffcc00; }
+
+    .order-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: #ffcc00; color: #000; font-size: 16px; font-weight: 800;
+      cursor: pointer; text-transform: uppercase;
+    }
+    .order-btn:active { transform: scale(0.98); }
+
+    .hint { font-size: 11px; color: #8e8e93; text-align: center; margin-top: 6px; }
+    .status-msg {
+      display: none; background: #1e4620; color: #a3f7a8; padding: 10px;
+      border-radius: 10px; text-align: center; font-size: 13px; margin-top: 8px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <div class="panel">
+    <div class="title">
+      <span>🚕 Taxi & Curier PMR</span>
+      <span class="badge">Bender / Tiraspol</span>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="fromInput" placeholder="De unde? (apasă pe hartă sau scrie adresa)" />
+    </div>
+    <div class="input-group">
+      <input type="text" id="toInput" placeholder="Unde mergem? (apasă pe hartă sau scrie destinația)" />
+    </div>
+    <div class="input-group">
+      <input type="tel" id="phoneInput" placeholder="Numărul tău de telefon (ex: 0777...)" />
+    </div>
+
+    <div class="row">
+      <div class="card active" id="tariffTaxi" onclick="selectTariff('taxi')">
+        <div class="card-title">🚕 Taxi</div>
+        <div class="card-sub">16 ₽ + 5 ₽/km</div>
+      </div>
+      <div class="card" id="tariffCourier" onclick="selectTariff('courier')">
+        <div class="card-title">📦 Curier</div>
+        <div class="card-sub">20 ₽ + 6 ₽/km</div>
+      </div>
+    </div>
+
+    <div class="pay-row">
+      <button type="button" class="pay-btn active" id="payCash" onclick="selectPay('Cash')">💵 Cash</button>
+      <button type="button" class="pay-btn" id="payKlever" onclick="selectPay('Klever / APB')">📱 Klever / APB</button>
+    </div>
+
+    <div class="price-box">
+      <div>
+        <div style="font-size:12px; color:#aaa;">Distanță estimată: <strong id="distText" style="color:#fff;">0.0 km</strong></div>
+        <div style="font-size:11px; color:#888;">Apasă pe hartă pentru punctul A și B</div>
+      </div>
+      <div class="price-val" id="priceText">16 ₽</div>
+    </div>
+
+    <button type="button" class="order-btn" onclick="submitOrder()">Comandă Acum</button>
+    <div class="status-msg" id="statusMsg">✅ Comanda a fost trimisă către șoferi!</div>
+    <div class="hint">Sfat: Atinge harta pentru a fixa plecarea și destinația</div>
+  </div>
+
+  <script>
+    // 1. Initializare harta centrata pe Bender / Tiraspol
+    const map = L.map('map').setView([46.825, 29.475], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    let markerA = null;
+    let markerB = null;
+    let routeLine = null;
+    let clickStep = 0;
+
+    let currentTariff = 'taxi';
+    let currentPay = 'Cash';
+    let currentDistance = 0;
+    let currentPrice = 16;
+
+    // 2. Selectare puncte pe harta la atingere
+    map.on('click', function(e) {
+      const lat = e.latlng.lat.toFixed(5);
+      const lng = e.latlng.lng.toFixed(5);
+
+      if (clickStep === 0) {
+        if (markerA) map.removeLayer(markerA);
+        if (markerB) map.removeLayer(markerB);
+        if (routeLine) map.removeLayer(routeLine);
+
+        markerA = L.marker(e.latlng).addTo(map).bindPopup("Punct Plecare (A)").openPopup();
+        document.getElementById('fromInput').value = `Punct A (${lat}, ${lng})`;
+        document.getElementById('toInput').value = '';
+        clickStep = 1;
+        currentDistance = 0;
+        recalculatePrice();
+      } else {
+        if (markerB) map.removeLayer(markerB);
+        markerB = L.marker(e.latlng).addTo(map).bindPopup("Destinație (B)").openPopup();
+        document.getElementById('toInput').value = `Punct B (${lat}, ${lng})`;
+        clickStep = 0;
+
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline([markerA.getLatLng(), markerB.getLatLng()], { color: '#ffcc00', weight: 5 }).addTo(map);
+
+        // Calcul distanta aproximativa rutiera (x1.25 fata de linie dreapta)
+        const meters = markerA.getLatLng().distanceTo(markerB.getLatLng());
+        currentDistance = (meters / 1000) * 1.25;
+        recalculatePrice();
+      }
+    });
+
+    function selectTariff(type) {
+      currentTariff = type;
+      document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
+      document.getElementById('tariffCourier').classList.toggle('active', type === 'courier');
+      recalculatePrice();
+    }
+
+    function selectPay(method) {
+      currentPay = method;
+      document.getElementById('payCash').classList.toggle('active', method === 'Cash');
+      document.getElementById('payKlever').classList.toggle('active', method === 'Klever / APB');
+    }
+
+    function recalculatePrice() {
+      const base = currentTariff === 'taxi' ? 16 : 20;
+      const perKm = currentTariff === 'taxi' ? 5 : 6;
+      currentPrice = Math.round(base + (currentDistance * perKm));
+
+      document.getElementById('distText').innerText = currentDistance.toFixed(1) + ' km';
+      document.getElementById('priceText').innerText = currentPrice + ' ₽';
+    }
+
+    function submitOrder() {
+      const from = document.getElementById('fromInput').value.trim();
+      const to = document.getElementById('toInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+
+      if (!from || !to) {
+        alert("Te rugăm să alegi punctul de plecare și destinația (apasă pe hartă sau scrie adresa).");
+        return;
+      }
+      if (!phone) {
+        alert("Te rugăm să introduci numărul tău de telefon.");
+        return;
+      }
+
+      const order = {
+        id: Date.now(),
+        service: currentTariff === 'taxi' ? 'Taxi' : 'Curier',
+        from: from,
+        to: to,
+        phone: phone,
+        payment: currentPay,
+        distance: currentDistance.toFixed(1) + ' km',
+        price: currentPrice + ' ₽',
+        status: 'Nouă',
+        time: new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      // Salvare in localStorage pentru pagina sofer.html
+      const existing = JSON.parse(localStorage.getItem('pmr_orders') || '[]');
+      existing.unshift(order);
+      localStorage.setItem('pmr_orders', JSON.stringify(existing));
+
+      const msg = document.getElementById('statusMsg');
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 5000);
+    }
+  </script>
+</body>
+</html>
