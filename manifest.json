@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Taxi & Curier PMR",
+  "short_name": "Taxi PMR",
+  "description": "Comandă taxi sau curier rapid în PMR",
+  "lang": "ro",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f8",
+  "theme_color": "#ffcc00",
+  "icons": [
+    { "src": "/icons/taxi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/taxi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/taxi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

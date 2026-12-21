@@ -4,22 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dispecerat Șoferi PMR</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/driver-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/driver-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/driver-180.png">
+<link rel="manifest" href="/sofer-manifest.json">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Șoferi PMR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{margin:0;padding:0;background:#1a1a1a;color:#fff}
-.header{background:#ffcc00;color:#111;padding:15px;text-align:center;font-weight:800;font-size:1.2rem}
-.container{max-width:500px;margin:0 auto;padding:15px}
-.driver-setup{background:#2c2c2c;padding:15px;border-radius:12px;margin-bottom:15px}
-.driver-setup input{width:100%;padding:10px;border-radius:8px;border:none;margin-top:8px;font-size:1rem}
-.card{background:#2c2c2c;border-left:5px solid #ffcc00;padding:15px;border-radius:12px;margin-bottom:15px}
-.card.acceptata{border-left-color:#28a745}
-.badge{display:inline-block;background:#ffcc00;color:#111;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:0.8rem;text-transform:uppercase}
-.price{float:right;font-size:1.3rem;font-weight:bold;color:#28a745}
-.info{margin:10px 0;font-size:0.95rem;line-height:1.5}
-.btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:1rem;cursor:pointer;margin-top:8px}
-.btn-accept{background:#28a745;color:#fff}
-.btn-map{background:#007bff;color:#fff;text-decoration:none;display:block;text-align:center}
-.btn-done{background:#6c757d;color:#fff}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0;background:#121212;color:#f2f2f2}
+.header{background:linear-gradient(135deg,#ffd60a,#ffb703);color:#111;padding:15px;text-align:center;font-weight:800;font-size:1.2rem;letter-spacing:.2px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.container{max-width:500px;margin:0 auto;padding:16px}
+.driver-setup{background:#1e1e1e;border:1px solid #2e2e2e;padding:16px;border-radius:16px;margin-bottom:16px}
+.driver-setup input{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid #333;background:#151515;color:#fff;margin-top:8px;font-size:1rem;transition:border-color .2s,box-shadow .2s}
+.driver-setup input:focus{outline:none;border-color:#ffcc00;box-shadow:0 0 0 4px rgba(255,204,0,.18)}
+.card{background:#1e1e1e;border:1px solid #2e2e2e;border-left:5px solid #ffcc00;padding:16px;border-radius:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card.acceptata{border-left-color:#2ecc71}
+.badge{display:inline-block;background:#ffcc00;color:#111;padding:5px 11px;border-radius:999px;font-weight:800;font-size:0.75rem;letter-spacing:.5px;text-transform:uppercase}
+.price{float:right;font-size:1.3rem;font-weight:800;color:#2ecc71}
+.info{margin:12px 0;font-size:0.95rem;line-height:1.6;color:#ddd}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:1rem;cursor:pointer;margin-top:8px;transition:transform .1s,filter .2s,box-shadow .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn-accept{background:linear-gradient(180deg,#34c759,#24a148);color:#fff;box-shadow:0 4px 14px rgba(46,204,113,.3)}
+.btn-map{background:#0a84ff;color:#fff;text-decoration:none;display:block;text-align:center}
+.btn-done{background:#3a3a3c;color:#fff}
 </style>
 </head>
 <body>
