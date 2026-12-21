@@ -41,6 +41,20 @@ body{margin:0;padding:0;background:#f4f6f8;color:#1d1d1f}
 .btn-reset{background:none;border:none;color:#dc3545;cursor:pointer;font-size:0.88rem;font-weight:600;margin-top:10px;width:100%;padding:10px;border-radius:10px;transition:background .2s}
 .btn-reset:hover{background:#fdecee}
 #active-order-box{display:none;background:#fffbea;border:1.5px solid #ffcc00;padding:18px;border-radius:18px;text-align:center;margin-top:15px;box-shadow:0 4px 14px rgba(255,204,0,.18)}
+#picker-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:flex-end;justify-content:center}
+#picker-overlay.open{display:flex}
+.picker-box{background:#fff;width:100%;max-width:500px;height:100%;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:16px;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+.picker-title{font-weight:800;font-size:1.05rem;text-align:center}
+#picker-search-row{display:flex;gap:8px}
+#picker-search{flex:1;padding:12px 13px;border:1.5px solid #e1e4e8;border-radius:12px;font-size:1rem;background:#fafbfc}
+#picker-search:focus{outline:none;border-color:#ffcc00;box-shadow:0 0 0 4px rgba(255,204,0,.22)}
+#picker-search-btn{padding:12px 16px;background:#1f1f1f;color:#ffcc00;border:none;border-radius:12px;font-weight:700;cursor:pointer}
+#picker-map{flex:1;min-height:280px;border-radius:14px;background:#e5e3df;z-index:1}
+#picker-status{font-size:.85rem;color:#555;text-align:center;min-height:1.3em}
+.picker-actions{display:flex;gap:10px}
+#picker-cancel{flex:1;padding:13px;background:#f1f3f5;border:none;border-radius:12px;font-weight:700;color:#333;cursor:pointer}
+#picker-confirm{flex:2;padding:13px;background:linear-gradient(180deg,#1f1f1f,#0b0b0b);color:#ffcc00;border:none;border-radius:12px;font-weight:800;font-size:1rem;cursor:pointer}
+#pointA,#pointB{cursor:pointer;caret-color:transparent}
 </style>
 </head>
 <body>
@@ -52,10 +66,10 @@ body{margin:0;padding:0;background:#f4f6f8;color:#1d1d1f}
 <div class="tab active" id="tab-taxi" onclick="selectService('taxi')">🚕 Taxi</div>
 <div class="tab" id="tab-curier" onclick="selectService('curier')">📦 Curier</div>
 </div>
-<div class="instructions" id="status-text">👆 Scrie adresa, apasă GPS sau alege pe hartă</div>
+<div class="instructions" id="status-text">👆 Apasă pe <b>Punct A</b> sau <b>Punct B</b> pentru a alege locația pe hartă</div>
 <button class="gps-btn" onclick="useMyLocation()">📍 Locația mea GPS (Punct A)</button>
-<div class="input-group"><label>📍 Punct A (Plecare):</label><input type="text" id="pointA" placeholder="Scrie adresa sau apasă pe hartă..."></div>
-<div class="input-group"><label>🏁 Punct B (Destinație):</label><input type="text" id="pointB" placeholder="Scrie adresa sau apasă pe hartă..."></div>
+<div class="input-group"><label>📍 Punct A (Plecare):</label><input type="text" id="pointA" readonly placeholder="Apasă pentru hartă / căutare adresă..." onclick="openPicker('A')"></div>
+<div class="input-group"><label>🏁 Punct B (Destinație):</label><input type="text" id="pointB" readonly placeholder="Apasă pentru hartă / căutare adresă..." onclick="openPicker('B')"></div>
 <div class="input-group"><label>📞 Telefon (IDC / Moldcell / Orange):</label><input type="tel" id="phone" placeholder="ex: 0 777 XXXXX"></div>
 <div class="input-group" id="comment-group" style="display:none"><label>📝 Detalii colet:</label><input type="text" id="comment" placeholder="ex: Pachet mic, ap. 12"></div>
 <div class="price-box">
@@ -106,8 +120,11 @@ const db = getFirestore(app);
 const TARIFE = { taxi: { pornire: 15, perKm: 5 }, curier: { pornire: 20, perKm: 6 } };
 let currentService = 'taxi', markerA = null, markerB = null, routeLine = null, currentOrderId = null;
 
-const map = L.map('map').setView([46.8350, 29.5500], 13);
-L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png').addTo(map);
+const map = L.map('map').setView([46.8316, 29.4711], 13);
+L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+const BENDER_CENTER = [46.8316, 29.4711];
+let pickerMap = null, pickerMarker = null, pickerTarget = null, routeSeq = 0;
 
 window.useMyLocation = function() {
   if (!navigator.geolocation) return alert("GPS indisponibil.");
@@ -135,6 +152,78 @@ map.on('click', (e) => {
   }
 });
 
+window.openPicker = function(target) {
+  pickerTarget = target;
+  document.getElementById('picker-title').innerText = target === 'A' ? '📍 Selectează Punctul A (Plecare)' : '🏁 Selectează Punctul B (Destinație)';
+  document.getElementById('picker-search').value = "";
+  document.getElementById('picker-status').innerText = "Apasă pe hartă sau trage pinul, apoi confirmă.";
+  document.getElementById('picker-overlay').classList.add('open');
+  if (!pickerMap) {
+    pickerMap = L.map('picker-map').setView(BENDER_CENTER, 13);
+    L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pickerMap);
+    pickerMap.on('click', (e) => setPickerPin(e.latlng));
+    pickerMarker = null;
+  }
+  setTimeout(() => { pickerMap.invalidateSize(); setPickerPin((target === 'A' ? markerA : markerB) ? (target === 'A' ? markerA : markerB).getLatLng() : L.latLng(BENDER_CENTER)); }, 60);
+};
+
+function setPickerPin(latlng) {
+  if (!pickerMap) return;
+  if (pickerMarker) pickerMap.removeLayer(pickerMarker);
+  pickerMarker = L.marker(latlng, { draggable: true }).addTo(pickerMap);
+  pickerMap.setView(latlng, Math.max(pickerMap.getZoom(), 14));
+}
+
+window.closePicker = function() {
+  document.getElementById('picker-overlay').classList.remove('open');
+};
+
+window.searchAddress = async function() {
+  const q = document.getElementById('picker-search').value.trim();
+  if (!q || !pickerMap) return;
+  const st = document.getElementById('picker-status');
+  st.innerText = "Se caută adresa...";
+  try {
+    const res = await fetch(h + 'nominatim.openstreetmap.' + 'org/search?format=json&limit=1&accept-language=ro&q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (!data || !data.length) { st.innerText = "Adresa nu a fost găsită. Încearcă altă căutare."; return; }
+    setPickerPin(L.latLng(parseFloat(data[0].lat), parseFloat(data[0].lon)));
+    st.innerText = "📍 " + data[0].display_name;
+  } catch (e) {
+    st.innerText = "Eroare la căutare. Încearcă din nou.";
+  }
+};
+
+window.confirmPicker = async function() {
+  if (!pickerMarker || !pickerTarget) return;
+  const latlng = pickerMarker.getLatLng();
+  const st = document.getElementById('picker-status');
+  st.innerText = "Se încarcă adresa...";
+  let name = latlng.lat.toFixed(5) + ", " + latlng.lng.toFixed(5);
+  try {
+    const res = await fetch(h + 'nominatim.openstreetmap.' + 'org/reverse?format=json&accept-language=ro&lat=' + latlng.lat + '&lon=' + latlng.lng);
+    const data = await res.json();
+    if (data && data.display_name) name = data.display_name;
+  } catch (e) {}
+  if (pickerTarget === 'A') {
+    if (markerA) map.removeLayer(markerA);
+    markerA = L.marker(latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
+    document.getElementById('pointA').value = name;
+  } else {
+    if (markerB) map.removeLayer(markerB);
+    markerB = L.marker(latlng).addTo(map).bindPopup("Destinație (B)").openPopup();
+    document.getElementById('pointB').value = name;
+  }
+  closePicker();
+  map.setView(latlng, Math.max(map.getZoom(), 14));
+  if (markerA && markerB) {
+    document.getElementById('status-text').innerHTML = "✅ Rută calculată!";
+    calculateRoute();
+  } else {
+    document.getElementById('status-text').innerHTML = "👆 Acum selectează <b>Punctul B (Destinație)</b>";
+  }
+};
+
 window.selectService = function(s) {
   currentService = s;
   document.getElementById('tab-taxi').classList.toggle('active', s === 'taxi');
@@ -145,9 +234,28 @@ window.selectService = function(s) {
 
 function calculateRoute() {
   const posA = markerA.getLatLng(), posB = markerB.getLatLng();
-  if (routeLine) map.removeLayer(routeLine);
-  routeLine = L.polyline([posA, posB], { color: '#111', weight: 4, dashArray: '8, 8' }).addTo(map);
-  const distKm = (posA.distanceTo(posB) / 1000) * 1.25;
+  const seq = ++routeSeq;
+  document.getElementById('distance-display').innerText = "...";
+  document.getElementById('price-display').innerText = "...";
+  const url = h + 'router.project-osrm.' + 'org/route/v1/driving/' + posA.lng.toFixed(6) + ',' + posA.lat.toFixed(6) + ';' + posB.lng.toFixed(6) + ',' + posB.lat.toFixed(6) + '?overview=full&geometries=geojson';
+  fetch(url).then(r => r.json()).then(data => {
+    if (seq !== routeSeq) return;
+    if (data.code !== 'Ok' || !data.routes || !data.routes.length) throw new Error('fara ruta');
+    const route = data.routes[0];
+    const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+    if (routeLine) map.removeLayer(routeLine);
+    routeLine = L.polyline(coords, { color: '#111', weight: 5, opacity: .85 }).addTo(map);
+    map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+    finishRoute(route.distance / 1000);
+  }).catch(() => {
+    if (seq !== routeSeq) return;
+    if (routeLine) map.removeLayer(routeLine);
+    routeLine = L.polyline([posA, posB], { color: '#111', weight: 4, dashArray: '8, 8' }).addTo(map);
+    finishRoute((posA.distanceTo(posB) / 1000) * 1.25);
+  });
+}
+
+function finishRoute(distKm) {
   const total = Math.round(TARIFE[currentService].pornire + (distKm * TARIFE[currentService].perKm));
   document.getElementById('distance-display').innerText = distKm.toFixed(1) + " km";
   document.getElementById('price-display').innerText = total;
@@ -162,13 +270,14 @@ window.resetMap = function() {
   document.getElementById('pointB').value = "";
   document.getElementById('distance-display').innerText = "0.0 km";
   document.getElementById('price-display').innerText = "0";
+  document.getElementById('status-text').innerHTML = "👆 Apasă pe <b>Punct A</b> sau <b>Punct B</b> pentru a alege locația pe hartă";
 };
 
 window.submitOrder = async function() {
   const pA = document.getElementById('pointA').value.trim();
   const pB = document.getElementById('pointB').value.trim();
   const phone = document.getElementById('phone').value.trim();
-  if (!pA || !pB) return alert("Scrie sau selectează punctele A și B!");
+  if (!pA || !pB || !markerA || !markerB) return alert("Selectează punctele A și B pe hartă!");
   if (!phone) return alert("Introdu numărul de telefon!");
   const btn = document.getElementById('submit-btn');
   btn.disabled = true; btn.innerText = "Se trimite...";
@@ -211,5 +320,20 @@ window.cancelActiveOrder = async function() {
   }
 };
 </script>
+<div id="picker-overlay">
+<div class="picker-box">
+<div class="picker-title" id="picker-title">Selectează Punctul A</div>
+<div id="picker-search-row">
+<input type="text" id="picker-search" placeholder="Caută adresă (ex: Bender, Tiraspol)..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchAddress()}">
+<button id="picker-search-btn" onclick="searchAddress()">🔍 Caută</button>
+</div>
+<div id="picker-map"></div>
+<div id="picker-status">Apasă pe hartă sau trage pinul, apoi confirmă.</div>
+<div class="picker-actions">
+<button id="picker-cancel" onclick="closePicker()">Anulează</button>
+<button id="picker-confirm" onclick="confirmPicker()">✅ Confirmă locația</button>
+</div>
+</div>
+</div>
 </body>
 </html>
