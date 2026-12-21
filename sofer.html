@@ -24,6 +24,9 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2}
 .card{background:#1e1e1e;border:1px solid #2e2e2e;border-left:5px solid #ffcc00;padding:16px;border-radius:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .card.acceptata{border-left-color:#2ecc71}
 .badge{display:inline-block;background:#ffcc00;color:#111;padding:5px 11px;border-radius:999px;font-weight:800;font-size:0.75rem;letter-spacing:.5px;text-transform:uppercase}
+.pay-badge{display:inline-block;padding:5px 10px;border-radius:999px;font-weight:800;font-size:0.75rem;margin-left:6px;text-transform:uppercase}
+.pay-cash{background:#2c2c2e;color:#e5e5ea;border:1px solid #3a3a3c}
+.pay-card{background:#0a84ff;color:#fff}
 .price{float:right;font-size:1.3rem;font-weight:800;color:#2ecc71}
 .info{margin:12px 0;font-size:0.95rem;line-height:1.6;color:#ddd}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:1rem;cursor:pointer;margin-top:8px;transition:transform .1s,filter .2s,box-shadow .2s}
@@ -76,6 +79,10 @@ onSnapshot(q, (snapshot) => {
   }
   snapshot.forEach((docSnap) => {
     const o = docSnap.data(), id = docSnap.id;
+    const isCard = o.plata === 'Card';
+    const payHtml = isCard
+      ? '<span class="pay-badge pay-card">💳 CARD</span>'
+      : '<span class="pay-badge pay-cash">💵 CASH</span>';
     
     // Link Google Maps cu traseul complet de la Punct A la Punct B
     const gm = h + "www.google." + "com/maps/dir/?api=1";
@@ -84,7 +91,7 @@ onSnapshot(q, (snapshot) => {
     const card = document.createElement('div');
     card.className = `card ${o.status}`;
     card.innerHTML = `
-      <div><span class="badge">${o.serviciu}</span><span class="price">${o.pret} руб. (${o.distanta})</span></div>
+      <div><span class="badge">${o.serviciu}</span>${payHtml}<span class="price">${o.pret} руб. (${o.distanta})</span></div>
       <div class="info">
         📞 <b>Tel:</b> <a href="tel:${o.telefon}" style="color:#ffcc00">${o.telefon}</a><br>
         ${o.detalii ? `📝 <b>Detalii:</b> ${o.detalii}<br>` : ''}
