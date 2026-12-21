@@ -55,27 +55,28 @@ body{margin:0;padding:0;background:#f4f6f8;color:#222}
 </div>
 
 <script>
-const p = "https://";
+const h = "https://";
+const u = h + "unpkg." + "com/leaflet@1.9.4/dist/";
 const css = document.createElement("link");
 css.rel = "stylesheet";
-css.href = p + "https://unpkg.com";
+css.href = u + "leaflet.css";
 document.head.appendChild(css);
 
 const scr = document.createElement("script");
-scr.src = p + "https://unpkg.com";
+scr.src = u + "leaflet.js";
 scr.onload = initApp;
 document.head.appendChild(scr);
 
 async function initApp() {
-  const fb = p + "https://gstatic.com";
+  const fb = h + "www.gstatic." + "com/firebasejs/10.8.0/";
   const { initializeApp } = await import(fb + "firebase-app.js");
   const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc } = await import(fb + "firebase-firestore.js");
 
   const firebaseConfig = {
     apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-    authDomain: "https://firebaseapp.com",
+    authDomain: "taxi-pnr.firebaseapp." + "com",
     projectId: "taxi-pnr",
-    storageBucket: "taxi-pnr.firebasestorage.app",
+    storageBucket: "taxi-pnr.firebasestorage." + "app",
     messagingSenderId: "965343805815",
     appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
   };
@@ -86,7 +87,7 @@ async function initApp() {
   let currentService = 'taxi', markerA = null, markerB = null, routeLine = null, currentOrderId = null;
 
   const map = L.map('map').setView([46.8350, 29.5500], 13);
-  L.tileLayer(p + 'tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png').addTo(map);
 
   window.useMyLocation = function() {
     if (!navigator.geolocation) return alert("GPS indisponibil.");
