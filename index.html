@@ -26,14 +26,13 @@
   .sheet-handle { width:38px; height:4px; background:#E0DFDC; border-radius:4px; margin:0 auto 12px; }
   .status-banner { background:var(--y-bg); border-radius:12px; padding:10px 12px; font-size:.82rem; font-weight:600; text-align:center; margin-bottom:12px; }
   .route-card { background:var(--y-bg); border-radius:18px; padding:4px 14px; margin-bottom:12px; }
-  .route-row { display:flex; align-items:center; gap:12px; padding:11px 0; }
+  .route-row { display:flex; align-items:center; gap:12px; padding:11px 0; cursor:pointer; }
   .route-row:first-child { border-bottom:1px solid #E6E4E0; }
   .dot-a { width:11px; height:11px; border-radius:50%; background:#FF3B30; flex-shrink:0; }
   .dot-b { width:11px; height:11px; border-radius:50%; background:var(--y-black); flex-shrink:0; }
   .route-input-wrap { flex:1; min-width:0; }
   .route-label { font-size:.72rem; color:var(--y-gray); display:block; }
-  #pointA, #pointB { width:100%; border:none; background:transparent; font-size:.95rem; font-weight:700; color:var(--y-black); text-overflow:ellipsis; }
-  #pointA:focus, #pointB:focus { outline:none; }
+  #pointA, #pointB { width:100%; border:none; background:transparent; font-size:.95rem; font-weight:700; color:var(--y-black); text-overflow:ellipsis; pointer-events:none; }
   .mini-gps-tag { background:var(--white); border:none; border-radius:12px; padding:7px 10px; font-size:.76rem; font-weight:700; box-shadow:0 2px 6px rgba(0,0,0,.06); cursor:pointer; flex-shrink:0; }
   .tariff-grid, .payment-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
   .tariff-card { background:var(--y-bg); border:2px solid transparent; border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
