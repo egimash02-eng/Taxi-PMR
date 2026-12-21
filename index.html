@@ -34,10 +34,10 @@ body{margin:0;padding:0;background:#f4f6f8;color:#222}
 <div class="tab active" id="tab-taxi" onclick="selectService('taxi')">🚕 Taxi</div>
 <div class="tab" id="tab-curier" onclick="selectService('curier')">📦 Curier</div>
 </div>
-<div class="instructions" id="status-text">👆 Apasă GPS sau pe hartă pentru <b>Plecare (A)</b></div>
+<div class="instructions" id="status-text">👆 Scrie adresa, apasă GPS sau alege pe hartă</div>
 <button class="gps-btn" onclick="useMyLocation()">📍 Locația mea GPS (Punct A)</button>
-<div class="input-group"><label>📍 Punct A (Plecare):</label><input type="text" id="pointA" placeholder="Selectează pe hartă..." readonly></div>
-<div class="input-group"><label>🏁 Punct B (Destinație):</label><input type="text" id="pointB" placeholder="Selectează pe hartă..." readonly></div>
+<div class="input-group"><label>📍 Punct A (Plecare):</label><input type="text" id="pointA" placeholder="Scrie adresa sau apasă pe hartă..."></div>
+<div class="input-group"><label>🏁 Punct B (Destinație):</label><input type="text" id="pointB" placeholder="Scrie adresa sau apasă pe hartă..."></div>
 <div class="input-group"><label>📞 Telefon (IDC / Moldcell / Orange):</label><input type="tel" id="phone" placeholder="ex: 0 777 XXXXX"></div>
 <div class="input-group" id="comment-group" style="display:none"><label>📝 Detalii colet:</label><input type="text" id="comment" placeholder="ex: Pachet mic, ap. 12"></div>
 <div class="price-box">
@@ -54,133 +54,144 @@ body{margin:0;padding:0;background:#f4f6f8;color:#222}
 </div>
 </div>
 
-<script>
+<script type="module">
 const h = "https://";
 const u = h + "unpkg." + "com/leaflet@1.9.4/dist/";
+const fb = h + "www.gstatic." + "com/firebasejs/10.8.0/";
+
 const css = document.createElement("link");
 css.rel = "stylesheet";
 css.href = u + "leaflet.css";
 document.head.appendChild(css);
 
-const scr = document.createElement("script");
-scr.src = u + "leaflet.js";
-scr.onload = initApp;
-document.head.appendChild(scr);
+await new Promise((res) => {
+  const scr = document.createElement("script");
+  scr.src = u + "leaflet.js";
+  scr.onload = res;
+  document.head.appendChild(scr);
+});
 
-async function initApp() {
-  const fb = h + "www.gstatic." + "com/firebasejs/10.8.0/";
-  const { initializeApp } = await import(fb + "firebase-app.js");
-  const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc } = await import(fb + "firebase-firestore.js");
+const { initializeApp } = await import(fb + "firebase-app.js");
+const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc } = await import(fb + "firebase-firestore.js");
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-    authDomain: "taxi-pnr.firebaseapp." + "com",
-    projectId: "taxi-pnr",
-    storageBucket: "taxi-pnr.firebasestorage." + "app",
-    messagingSenderId: "965343805815",
-    appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-  };
+const firebaseConfig = {
+  apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
+  authDomain: "taxi-pnr.firebaseapp." + "com",
+  projectId: "taxi-pnr",
+  storageBucket: "taxi-pnr.firebasestorage." + "app",
+  messagingSenderId: "965343805815",
+  appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
+};
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const TARIFE = { taxi: { pornire: 15, perKm: 5 }, curier: { pornire: 20, perKm: 6 } };
-  let currentService = 'taxi', markerA = null, markerB = null, routeLine = null, currentOrderId = null;
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const TARIFE = { taxi: { pornire: 15, perKm: 5 }, curier: { pornire: 20, perKm: 6 } };
+let currentService = 'taxi', markerA = null, markerB = null, routeLine = null, currentOrderId = null;
 
-  const map = L.map('map').setView([46.8350, 29.5500], 13);
-  L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png').addTo(map);
+const map = L.map('map').setView([46.8350, 29.5500], 13);
+L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png').addTo(map);
 
-  window.useMyLocation = function() {
-    if (!navigator.geolocation) return alert("GPS indisponibil.");
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
-      if (markerA) map.removeLayer(markerA);
-      markerA = L.marker(latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
-      map.setView(latlng, 15);
-      document.getElementById('pointA').value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-      document.getElementById('status-text').innerHTML = "👆 Acum apasă pe hartă pentru <b>Destinație (B)</b>";
-      if (markerB) calculateRoute();
-    }, () => alert("Activează locația (GPS) în telefon."));
-  };
-
-  map.on('click', (e) => {
-    if (!markerA) {
-      markerA = L.marker(e.latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
-      document.getElementById('pointA').value = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-      document.getElementById('status-text').innerHTML = "👆 Acum apasă pe hartă pentru <b>Destinație (B)</b>";
-    } else if (!markerB) {
-      markerB = L.marker(e.latlng).addTo(map).bindPopup("Destinație (B)").openPopup();
-      document.getElementById('pointB').value = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-      document.getElementById('status-text').innerHTML = "✅ Rută calculată!";
-      calculateRoute();
-    }
-  });
-
-  window.selectService = function(s) {
-    currentService = s;
-    document.getElementById('tab-taxi').classList.toggle('active', s === 'taxi');
-    document.getElementById('tab-curier').classList.toggle('active', s === 'curier');
-    document.getElementById('comment-group').style.display = (s === 'curier') ? 'block' : 'none';
-    if (markerA && markerB) calculateRoute();
-  };
-
-  function calculateRoute() {
-    const posA = markerA.getLatLng(), posB = markerB.getLatLng();
-    if (routeLine) map.removeLayer(routeLine);
-    routeLine = L.polyline([posA, posB], { color: '#111', weight: 4, dashArray: '8, 8' }).addTo(map);
-    const distKm = (posA.distanceTo(posB) / 1000) * 1.25;
-    const total = Math.round(TARIFE[currentService].pornire + (distKm * TARIFE[currentService].perKm));
-    document.getElementById('distance-display').innerText = distKm.toFixed(1) + " km";
-    document.getElementById('price-display').innerText = total;
-  }
-
-  window.resetMap = function() {
+window.useMyLocation = function() {
+  if (!navigator.geolocation) return alert("GPS indisponibil.");
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
     if (markerA) map.removeLayer(markerA);
-    if (markerB) map.removeLayer(markerB);
-    if (routeLine) map.removeLayer(routeLine);
-    markerA = null; markerB = null; routeLine = null;
-    document.getElementById('pointA').value = "";
-    document.getElementById('pointB').value = "";
-    document.getElementById('distance-display').innerText = "0.0 km";
-    document.getElementById('price-display').innerText = "0";
-  };
+    markerA = L.marker(latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
+    map.setView(latlng, 15);
+    document.getElementById('pointA').value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+    document.getElementById('status-text').innerHTML = "👆 Acum apasă pe hartă pentru <b>Destinație (B)</b>";
+    if (markerB) calculateRoute();
+  }, () => alert("Activează locația (GPS) în telefon."));
+};
 
-  window.submitOrder = async function() {
-    const phone = document.getElementById('phone').value;
-    if (!markerA || !markerB) return alert("Selectează punctele A și B pe hartă!");
-    if (!phone) return alert("Introdu numărul de telefon!");
-    const btn = document.getElementById('submit-btn');
-    btn.disabled = true; btn.innerText = "Se trimite...";
-    try {
-      const docRef = await addDoc(collection(db, "comenzi"), {
-        serviciu: currentService,
-        punctA: document.getElementById('pointA').value,
-        punctB: document.getElementById('pointB').value,
-        telefon: phone,
-        detalii: document.getElementById('comment').value || "",
-        distanta: document.getElementById('distance-display').innerText,
-        pret: document.getElementById('price-display').innerText,
-        status: "noua",
-        soferInfo: "",
-        timestamp: Date.now()
-      });
-      currentOrderId = docRef.id;
-      document.getElementById('order-form').style.display = 'none';
-      document.getElementById('active-order-box').style.display = 'block';
-      onSnapshot(doc(db, "comenzi", currentOrderId), (snap) => {
-        const data = snap.data();
-        if (data && data.status === "acceptata") {
-          document.getElementById('order-status-title').innerText = "✅ Șoferul este pe drum!";
-          document.getElementById('order-status-desc').innerHTML = `<b>Mașină / Șofer:</b> ${data.soferInfo}<br>Pregătește ${data.pret} руб. (Cash)`;
-        } else if (data && data.status === "finalizata") {
-          alert("Cursă finalizată! Mulțumim.");
-          location.reload();
-        }
-      });
-    } catch (e) {
-      alert("Eroare: " + e.message);
-      btn.disabled = false; btn.innerText = "Comandă Acum";
-    }
-  };
+map.on('click', (e) => {
+  if (!markerA) {
+    markerA = L.marker(e.latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
+    document.getElementById('pointA').value = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+    document.getElementById('status-text').innerHTML = "👆 Acum apasă pe hartă pentru <b>Destinație (B)</b>";
+  } else if (!markerB) {
+    markerB = L.marker(e.latlng).addTo(map).bindPopup("Destinație (B)").openPopup();
+    document.getElementById('pointB').value = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+    document.getElementById('status-text').innerHTML = "✅ Rută calculată!";
+    calculateRoute();
+  }
+});
 
-  window.cancelActiveOrder = async function() {
-    if (currentOrderId) {
+window.selectService = function(s) {
+  currentService = s;
+  document.getElementById('tab-taxi').classList.toggle('active', s === 'taxi');
+  document.getElementById('tab-curier').classList.toggle('active', s === 'curier');
+  document.getElementById('comment-group').style.display = (s === 'curier') ? 'block' : 'none';
+  if (markerA && markerB) calculateRoute();
+};
+
+function calculateRoute() {
+  const posA = markerA.getLatLng(), posB = markerB.getLatLng();
+  if (routeLine) map.removeLayer(routeLine);
+  routeLine = L.polyline([posA, posB], { color: '#111', weight: 4, dashArray: '8, 8' }).addTo(map);
+  const distKm = (posA.distanceTo(posB) / 1000) * 1.25;
+  const total = Math.round(TARIFE[currentService].pornire + (distKm * TARIFE[currentService].perKm));
+  document.getElementById('distance-display').innerText = distKm.toFixed(1) + " km";
+  document.getElementById('price-display').innerText = total;
+}
+
+window.resetMap = function() {
+  if (markerA) map.removeLayer(markerA);
+  if (markerB) map.removeLayer(markerB);
+  if (routeLine) map.removeLayer(routeLine);
+  markerA = null; markerB = null; routeLine = null;
+  document.getElementById('pointA').value = "";
+  document.getElementById('pointB').value = "";
+  document.getElementById('distance-display').innerText = "0.0 km";
+  document.getElementById('price-display').innerText = "0";
+};
+
+window.submitOrder = async function() {
+  const pA = document.getElementById('pointA').value.trim();
+  const pB = document.getElementById('pointB').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  if (!pA || !pB) return alert("Scrie sau selectează punctele A și B!");
+  if (!phone) return alert("Introdu numărul de telefon!");
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.innerText = "Se trimite...";
+  try {
+    const docRef = await addDoc(collection(db, "comenzi"), {
+      serviciu: currentService,
+      punctA: pA,
+      punctB: pB,
+      telefon: phone,
+      detalii: document.getElementById('comment').value || "",
+      distanta: document.getElementById('distance-display').innerText,
+      pret: document.getElementById('price-display').innerText,
+      status: "noua",
+      soferInfo: "",
+      timestamp: Date.now()
+    });
+    currentOrderId = docRef.id;
+    document.getElementById('order-form').style.display = 'none';
+    document.getElementById('active-order-box').style.display = 'block';
+    onSnapshot(doc(db, "comenzi", currentOrderId), (snap) => {
+      const data = snap.data();
+      if (data && data.status === "acceptata") {
+        document.getElementById('order-status-title').innerText = "✅ Șoferul este pe drum!";
+        document.getElementById('order-status-desc').innerHTML = `<b>Mașină / Șofer:</b> ${data.soferInfo}<br>Pregătește ${data.pret} руб. (Cash)`;
+      } else if (data && data.status === "finalizata") {
+        alert("Cursă finalizată! Mulțumim.");
+        location.reload();
+      }
+    });
+  } catch (e) {
+    alert("Eroare: " + e.message);
+    btn.disabled = false; btn.innerText = "Comandă Acum";
+  }
+};
+
+window.cancelActiveOrder = async function() {
+  if (currentOrderId) {
+    await updateDoc(doc(db, "comenzi", currentOrderId), { status: "anulata" });
+    location.reload();
+  }
+};
+</script>
+</body>
+</html>
