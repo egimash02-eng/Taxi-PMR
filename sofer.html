@@ -30,8 +30,11 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2}
 .btn:hover{filter:brightness(1.08)}
 .btn:active{transform:scale(.98)}
 .btn-accept{background:linear-gradient(180deg,#34c759,#24a148);color:#fff;box-shadow:0 4px 14px rgba(46,204,113,.3)}
-.btn-map{background:#0a84ff;color:#fff;text-decoration:none;display:block;text-align:center}
+.btn-gmaps{background:linear-gradient(180deg,#4285F4,#2b6cb0);color:#fff;text-decoration:none;display:block;text-align:center;box-shadow:0 4px 14px rgba(66,133,244,.3)}
+.btn-map{background:#0a84ff;color:#fff;text-decoration:none;display:block;text-align:center;font-size:0.9rem;padding:10px}
 .btn-done{background:#3a3a3c;color:#fff}
+.map-row{display:flex;gap:8px;margin-top:8px}
+.map-row .btn{margin-top:0;flex:1}
 </style>
 </head>
 <body>
@@ -78,9 +81,15 @@ onSnapshot(q, (snapshot) => {
     const o = docSnap.data(), id = docSnap.id;
     const [latA, lngA] = o.punctA.split(',').map(s => s.trim());
     const [latB, lngB] = o.punctB.split(',').map(s => s.trim());
+    
+    // Link Google Maps cu traseul complet de la Punct A la Punct B
+    const googleMapsRoute = `https://google.com{encodeURIComponent(latA + ',' + lngA)}&destination=${encodeURIComponent(latB + ',' + lngB)}&travelmode=driving`;
+    
+    // Linkuri individuale OpenStreetMap
     const osm = h + "www.openstreetmap." + "org/";
     const mapLinkA = `${osm}?mlat=${latA}&mlon=${lngA}#map=17/${latA}/${lngA}`;
     const mapLinkB = `${osm}?mlat=${latB}&mlon=${lngB}#map=17/${latB}/${lngB}`;
+    
     const card = document.createElement('div');
     card.className = `card ${o.status}`;
     card.innerHTML = `
@@ -91,8 +100,11 @@ onSnapshot(q, (snapshot) => {
         📍 <b>Plecare:</b> ${o.punctA}<br>
         🏁 <b>Destinație:</b> ${o.punctB}
       </div>
-      <a href="${mapLinkA}" target="_blank" class="btn btn-map">🗺️ Deschide Punct A pe Hartă</a>
-      <a href="${mapLinkB}" target="_blank" class="btn btn-map" style="background:#17a2b8">🏁 Deschide Punct B pe Hartă</a>
+      <a href="${googleMapsRoute}" target="_blank" class="btn btn-gmaps">🗺️ Traseu în Google Maps (A → B)</a>
+      <div class="map-row">
+        <a href="${mapLinkA}" target="_blank" class="btn btn-map">📍 Punct A</a>
+        <a href="${mapLinkB}" target="_blank" class="btn btn-map" style="background:#17a2b8">🏁 Punct B</a>
+      </div>
       ${o.status === 'noua'
         ? `<button class="btn btn-accept" onclick="acceptOrder('${id}')">✅ Acceptă Comanda</button>`
         : `<p style="color:#28a745;font-weight:bold;margin:8px 0">Preluată de: ${o.soferInfo}</p><button class="btn btn-done" onclick="finishOrder('${id}')">🏁 Finalizează Cursa</button>`}
