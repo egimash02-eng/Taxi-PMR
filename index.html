@@ -231,9 +231,8 @@ document.getElementById('routeHint').innerText = "Нажмите на карту
 }
 }
 
-function selectTariff(type) {
-currentTariff = type;
-document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
+    function selectTariff(type) {
+      currentTariff = type;
       document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
       document.getElementById('tariffCourier').classList.toggle('active', type === 'courier');
       recalculatePrice();
