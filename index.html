@@ -168,11 +168,11 @@ const lat = e.latlng.lat.toFixed(5);
 const lng = e.latlng.lng.toFixed(5);
 
 if (clickStep === 0) {
-setPointA(e.latlng, Точка А (${lat}, ${lng}));
+setPointA(e.latlng, "Точка А (" + lat + ", " + lng + ")");
 document.getElementById('toInput').value = '';
 clickStep = 1;
 } else {
-setPointB(e.latlng, Точка Б (${lat}, ${lng}));
+setPointB(e.latlng, "Точка Б (" + lat + ", " + lng + ")");
 clickStep = 0;
 }
 });
