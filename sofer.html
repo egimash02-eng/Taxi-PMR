@@ -83,7 +83,9 @@ onSnapshot(q, (snapshot) => {
     const [latB, lngB] = o.punctB.split(',').map(s => s.trim());
     
     // Link Google Maps cu traseul complet de la Punct A la Punct B
-    const googleMapsRoute = `https://google.com{encodeURIComponent(latA + ',' + lngA)}&destination=${encodeURIComponent(latB + ',' + lngB)}&travelmode=driving`;
+        const gm = h + "www.google." + "com/maps/dir/?api=1";
+    const googleMapsRoute = `${gm}&origin=${encodeURIComponent(latA + ',' + lngA)}&destination=${encodeURIComponent(latB + ',' + lngB)}&travelmode=driving`;
+
     
     // Linkuri individuale OpenStreetMap
     const osm = h + "www.openstreetmap." + "org/";
