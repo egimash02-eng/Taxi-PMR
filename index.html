@@ -1,181 +1,239 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Такси и Курьер ПМР</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Такси и Курьер ПМР</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
 
-  <script>
-    (function() {
-      var host = "https://cloudflare.com";
-      var css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = host + "leaflet.min.css";
-      document.head.appendChild(css);
+<script>
+(function() {
+var u = ["https://", "unpkg.", "com/", "leaflet@1.9.4/", "dist/"].join("");
+var css = document.createElement("link");
+css.rel = "stylesheet";
+css.href = u + "leaflet.css";
+document.head.appendChild(css);
 
-      var js = document.createElement("script");
-      js.src = host + "leaflet.min.js";
-      js.onload = function() { initMap(); };
-      document.head.appendChild(js);
-    })();
-  </script>
+var js = document.createElement("script");
+js.src = u + "leaflet.js";
+js.onload = function() { initMap(); };
+document.head.appendChild(js);
+})();
+</script>
 
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body, html { height: 100%; width: 100%; overflow: hidden; background: #121212; color: #fff; }
-    #map { height: 52%; width: 100%; z-index: 1; background: #e5e3df; }
-    
-    .panel {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 50%;
-      background: #1c1c1e; border-top-left-radius: 20px; border-top-right-radius: 20px;
-      padding: 14px 16px; z-index: 1000; overflow-y: auto;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
-    }
-    .title { font-size: 18px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .badge { background: #ffcc00; color: #000; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: 800; }
-    
-    .input-group { margin-bottom: 8px; position: relative; }
-    input {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3a3a3c;
-      background: #2c2c2e; color: #fff; font-size: 14px; outline: none;
-    }
-    input:focus { border-color: #ffcc00; }
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body, html { height: 100%; width: 100%; overflow: hidden; background: #121212; color: #fff; }
+#map { height: 48%; width: 100%; z-index: 1; background: #e5e3df; }
 
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .card {
-      flex: 1; background: #2c2c2e; border: 2px solid transparent; border-radius: 12px;
-      padding: 10px; text-align: center; cursor: pointer; transition: 0.2s;
-    }
-    .card.active { border-color: #ffcc00; background: #383526; }
-    .card-title { font-weight: 700; font-size: 14px; }
-    .card-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+.panel {
+position: fixed; bottom: 0; left: 0; right: 0; height: 54%;
+background: #1c1c1e; border-top-left-radius: 20px; border-top-right-radius: 20px;
+padding: 14px 16px; z-index: 1000; overflow-y: auto;
+box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+}
+.title { font-size: 18px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.badge { background: #ffcc00; color: #000; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: 800; }
 
-    .pay-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .pay-btn {
-      flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #3a3a3c;
-      background: #2c2c2e; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .pay-btn.active { background: #28a745; border-color: #28a745; color: #fff; }
+.input-group { margin-bottom: 8px; position: relative; }
+input {
+width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3a3a3c;
+background: #2c2c2e; color: #fff; font-size: 14px; outline: none;
+}
+input:focus { border-color: #ffcc00; }
 
-    .price-box {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #252528; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px;
-    }
-    .price-val { font-size: 20px; font-weight: 800; color: #ffcc00; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.card {
+flex: 1; background: #2c2c2e; border: 2px solid transparent; border-radius: 12px;
+padding: 10px; text-align: center; cursor: pointer; transition: 0.2s;
+}
+.card.active { border-color: #ffcc00; background: #383526; }
+.card-title { font-weight: 700; font-size: 14px; }
+.card-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
 
-    .order-btn {
-      width: 100%; padding: 14px; border: none; border-radius: 12px;
-      background: #ffcc00; color: #000; font-size: 16px; font-weight: 800;
-      cursor: pointer; text-transform: uppercase;
-    }
-    .order-btn:active { transform: scale(0.98); }
+.pay-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.pay-btn {
+flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #3a3a3c;
+background: #2c2c2e; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.pay-btn.active { background: #28a745; border-color: #28a745; color: #fff; }
 
-    .hint { font-size: 11px; color: #8e8e93; text-align: center; margin-top: 6px; }
-    .status-msg {
-      display: none; background: #1e4620; color: #a3f7a8; padding: 10px;
-      border-radius: 10px; text-align: center; font-size: 13px; margin-top: 8px; font-weight: 600;
-    }
-  </style>
+.klever-box {
+display: none; background: #2b2718; border: 1px solid #ffcc00;
+border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
+}
+.klever-top { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.copy-btn {
+background: #ffcc00; color: #000; border: none; padding: 5px 10px;
+border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;
+}
+
+.price-box {
+display: flex; justify-content: space-between; align-items: center;
+background: #252528; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px;
+}
+.price-val { font-size: 20px; font-weight: 800; color: #ffcc00; }
+
+.order-btn {
+width: 100%; padding: 14px; border: none; border-radius: 12px;
+background: #ffcc00; color: #000; font-size: 16px; font-weight: 800;
+cursor: pointer; text-transform: uppercase;
+}
+.order-btn:active { transform: scale(0.98); }
+
+.hint { font-size: 11px; color: #8e8e93; text-align: center; margin-top: 6px; }
+.status-msg {
+display: none; background: #1e4620; color: #a3f7a8; padding: 10px;
+border-radius: 10px; text-align: center; font-size: 13px; margin-top: 8px; font-weight: 600;
+}
+</style>
 </head>
 <body>
 
-  <div id="map"></div>
+<div id="map"></div>
 
-  <div class="panel">
-    <div class="title">
-      <span>🚕 Такси и Курьер ПМР</span>
-      <span class="badge">Бендеры / Тирасполь</span>
-    </div>
+<div class="panel">
+<div class="title">
+<span>🚕 Такси и Курьер ПМР</span>
+<span class="badge">Бендеры / Тирасполь</span>
+</div>
 
-    <div class="input-group">
-      <input type="text" id="fromInput" placeholder="Откуда? (нажмите на карту или введите адрес)" />
-    </div>
-    <div class="input-group">
-      <input type="text" id="toInput" placeholder="Куда едем? (нажмите на карту или введите адрес)" />
-    </div>
-    <div class="input-group">
-      <input type="tel" id="phoneInput" placeholder="Ваш номер телефона (напр.: 0777...)" />
-    </div>
+<div class="input-group">
+<input type="text" id="fromInput" placeholder="Откуда? (нажмите на карту или введите адрес)" onchange="geocodeRoute()" />
+</div>
+<div class="input-group">
+<input type="text" id="toInput" placeholder="Куда едем? (нажмите на карту или введите адрес)" onchange="geocodeRoute()" />
+</div>
+<div class="input-group">
+<input type="tel" id="phoneInput" placeholder="Ваш номер телефона (напр.: 0777...)" />
+</div>
 
-    <div class="row">
-      <div class="card active" id="tariffTaxi" onclick="selectTariff('taxi')">
-        <div class="card-title">🚕 Такси</div>
-        <div class="card-sub">16 ₽ + 5 ₽/км</div>
-      </div>
-      <div class="card" id="tariffCourier" onclick="selectTariff('courier')">
-        <div class="card-title">📦 Курьер</div>
-        <div class="card-sub">20 ₽ + 6 ₽/км</div>
-      </div>
-    </div>
+<div class="row">
+<div class="card active" id="tariffTaxi" onclick="selectTariff('taxi')">
+<div class="card-title">🚕 Такси</div>
+<div class="card-sub">16 ₽ + 5 ₽/км</div>
+</div>
+<div class="card" id="tariffCourier" onclick="selectTariff('courier')">
+<div class="card-title">📦 Курьер</div>
+<div class="card-sub">20 ₽ + 6 ₽/км</div>
+</div>
+</div>
 
-    <div class="pay-row">
-      <button type="button" class="pay-btn active" id="payCash" onclick="selectPay('Наличные')">💵 Наличные</button>
-      <button type="button" class="pay-btn" id="payKlever" onclick="selectPay('Клевер / АПБ')">📱 Клевер / АПБ</button>
-    </div>
+<div class="pay-row">
+<button type="button" class="pay-btn active" id="payCash" onclick="selectPay('Наличные')">💵 Наличные</button>
+<button type="button" class="pay-btn" id="payKlever" onclick="selectPay('Клевер / АПБ')">📱 Клевер / АПБ</button>
+</div>
 
-    <div class="price-box">
-      <div>
-        <div style="font-size:12px; color:#aaa;">Расстояние: <strong id="distText" style="color:#fff;">0.0 км</strong></div>
-        <div style="font-size:11px; color:#888;">Нажмите на карту для точек А и Б</div>
-      </div>
-      <div class="price-val" id="priceText">16 ₽</div>
-    </div>
+<div class="klever-box" id="kleverBox">
+<div style="color:#ffcc00; font-weight:700;">Перевод по Клевер (АПБ):</div>
+<div class="klever-top">
+<span id="kleverPhoneText" style="font-size:15px; font-weight:800;">+373 777 XX XXX</span>
+<button type="button" class="copy-btn" onclick="copyKlever()">Скопировать</button>
+</div>
+<div style="font-size:11px; color:#ccc; margin-top:4px;">Оплатите водителю или переведите по номеру выше</div>
+</div>
 
-    <button type="button" class="order-btn" onclick="submitOrder()">Заказать сейчас</button>
-    <div class="status-msg" id="statusMsg">✅ Заказ отправлен водителям!</div>
-    <div class="hint">Совет: Коснитесь карты, чтобы указать отправление и назначение</div>
-  </div>
+<div class="price-box">
+<div>
+<div style="font-size:12px; color:#aaa;">Расстояние: <strong id="distText" style="color:#fff;">0.0 км</strong></div>
+<div style="font-size:11px; color:#888;" id="routeHint">Нажмите на карту для точек А и Б</div>
+</div>
+<div class="price-val" id="priceText">16 ₽</div>
+</div>
 
-  <script>
-    let map, markerA = null, markerB = null, routeLine = null, clickStep = 0;
-    let currentTariff = 'taxi';
-    let currentPay = 'Наличные';
-    let currentDistance = 0;
-    let currentPrice = 16;
+<button type="button" class="order-btn" onclick="submitOrder()">Заказать сейчас</button>
+<div class="status-msg" id="statusMsg">✅ Заказ отправлен водителям!</div>
+<div class="hint">Совет: Коснитесь карты или введите город/улицу</div>
+</div>
 
-    function initMap() {
-      map = L.map('map').setView([46.825, 29.475], 13);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap'
-      }).addTo(map);
+<script>
+const KLEVER_PHONE = "+37377631234";
+document.getElementById('kleverPhoneText').innerText = KLEVER_PHONE;
 
-      map.on('click', function(e) {
-        const lat = e.latlng.lat.toFixed(5);
-        const lng = e.latlng.lng.toFixed(5);
+let map, markerA = null, markerB = null, routeLine = null, clickStep = 0;
+let currentTariff = 'taxi';
+let currentPay = 'Наличные';
+let currentDistance = 0;
+let currentPrice = 16;
 
-        if (clickStep === 0) {
-          if (markerA) map.removeLayer(markerA);
-          if (markerB) map.removeLayer(markerB);
-          if (routeLine) map.removeLayer(routeLine);
+function initMap() {
+map = L.map('map').setView([46.825, 29.475], 13);
+var tileUrl = ["https://{s}.tile.", "openstreetmap.", "org/{z}/{x}/{y}.png"].join("");
+L.tileLayer(tileUrl, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
 
-          markerA = L.marker(e.latlng).addTo(map).bindPopup("Откуда (А)").openPopup();
-          document.getElementById('fromInput').value = `Точка А (${lat}, ${lng})`;
-          document.getElementById('toInput').value = '';
-          clickStep = 1;
-          currentDistance = 0;
-          recalculatePrice();
-        } else {
-          if (markerB) map.removeLayer(markerB);
-          markerB = L.marker(e.latlng).addTo(map).bindPopup("Куда (Б)").openPopup();
-          document.getElementById('toInput').value = `Точка Б (${lat}, ${lng})`;
-          clickStep = 0;
+map.on('click', function(e) {
+const lat = e.latlng.lat.toFixed(5);
+const lng = e.latlng.lng.toFixed(5);
 
-          if (routeLine) map.removeLayer(routeLine);
-          routeLine = L.polyline([markerA.getLatLng(), markerB.getLatLng()], { color: '#ffcc00', weight: 5 }).addTo(map);
+if (clickStep === 0) {
+setPointA(e.latlng, Точка А (${lat}, ${lng}));
+document.getElementById('toInput').value = '';
+clickStep = 1;
+} else {
+setPointB(e.latlng, Точка Б (${lat}, ${lng}));
+clickStep = 0;
+}
+});
+}
 
-          const meters = markerA.getLatLng().distanceTo(markerB.getLatLng());
-          currentDistance = (meters / 1000) * 1.25;
-          recalculatePrice();
-        }
-      });
-    }
+function setPointA(latlng, label) {
+if (!map) return;
+if (markerA) map.removeLayer(markerA);
+if (markerB) map.removeLayer(markerB);
+if (routeLine) map.removeLayer(routeLine);
+markerA = L.marker(latlng).addTo(map).bindPopup("Откуда (А)").openPopup();
+document.getElementById('fromInput').value = label;
+currentDistance = 0;
+recalculatePrice();
+}
 
-    function selectTariff(type) {
-      currentTariff = type;
+function setPointB(latlng, label) {
+if (!map || !markerA) return;
+if (markerB) map.removeLayer(markerB);
+markerB = L.marker(latlng).addTo(map).bindPopup("Куда (Б)").openPopup();
+document.getElementById('toInput').value = label;
+
+if (routeLine) map.removeLayer(routeLine);
+routeLine = L.polyline([markerA.getLatLng(), markerB.getLatLng()], { color: '#ffcc00', weight: 5 }).addTo(map);
+map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+
+const meters = markerA.getLatLng().distanceTo(markerB.getLatLng());
+currentDistance = (meters / 1000) * 1.25;
+recalculatePrice();
+}
+
+async function geocodeRoute() {
+const fromVal = document.getElementById('fromInput').value.trim();
+const toVal = document.getElementById('toInput').value.trim();
+if (!fromVal || !toVal || !map) return;
+
+document.getElementById('routeHint').innerText = "Расчёт маршрута...";
+var nomUrl = ["https://nominatim.", "openstreetmap.", "org/search?format=json&q="].join("");
+try {
+const resA = await fetch(nomUrl + encodeURIComponent(fromVal));
+const dataA = await resA.json();
+const resB = await fetch(nomUrl + encodeURIComponent(toVal));
+const dataB = await resB.json();
+
+if (dataA.length > 0 && dataB.length > 0) {
+const latlngA = L.latLng(parseFloat(dataA[0].lat), parseFloat(dataA[0].lon));
+const latlngB = L.latLng(parseFloat(dataB[0].lat), parseFloat(dataB[0].lon));
+setPointA(latlngA, fromVal);
+setPointB(latlngB, toVal);
+document.getElementById('routeHint').innerText = "Маршрут построен";
+} else {
+document.getElementById('routeHint').innerText = "Адрес не найден, укажите на карте";
+}
+} catch (err) {
+document.getElementById('routeHint').innerText = "Нажмите на карту для точек А и Б";
+}
+}
+
+function selectTariff(type) {
+currentTariff = type;
+document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
       document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
       document.getElementById('tariffCourier').classList.toggle('active', type === 'courier');
       recalculatePrice();
@@ -185,6 +243,13 @@
       currentPay = method;
       document.getElementById('payCash').classList.toggle('active', method === 'Наличные');
       document.getElementById('payKlever').classList.toggle('active', method === 'Клевер / АПБ');
+      document.getElementById('kleverBox').style.display = (method === 'Клевер / АПБ') ? 'block' : 'none';
+    }
+
+    function copyKlever() {
+      navigator.clipboard.writeText(KLEVER_PHONE).then(() => {
+        alert("Номер скопирован: " + KLEVER_PHONE);
+      });
     }
 
     function recalculatePrice() {
@@ -202,7 +267,7 @@
       const phone = document.getElementById('phoneInput').value.trim();
 
       if (!from || !to) {
-        alert("Пожалуйста, укажите адрес отправления и назначения (нажмите на карту или введите текст).");
+        alert("Пожалуйста, укажите адрес отправления и назначения.");
         return;
       }
       if (!phone) {
@@ -234,3 +299,4 @@
   </script>
 </body>
 </html>
+
