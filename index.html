@@ -7,81 +7,81 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#FFDE40">
+<link rel="stylesheet" href="https://unpkg.com"/>
+<script src="https://unpkg.com"></script>
 <script>
-  // ============================================================
-  // ВПИШИ СЮДА СВОИ РЕКВИЗИТЫ КЛЕВЕР (АГРОПРОМБАНК):
-  const MY_KLEVER_PHONE = "077631234";         
-  const MY_KLEVER_CARD  = "9104 0111 0983 0565";  // Номер твоей карты Радуга / Клевер
-  // ============================================================
+  const MY_KLEVER_PHONE = "077631234";
+  const MY_KLEVER_CARD  = "9104 0111 0983 0565";
 </script>
 <style>
-  :root { --y-yellow:#FFDE40; --y-black:#21201F; --y-bg:#F5F4F2; --y-gray:#8A8784; --y-border:#E6E4E0; --k-green:#16A34A; --k-bg:#ECFDF5; --white:#FFFFFF; }
-  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
-  body, html { margin:0; padding:0; height:100%; width:100%; background:#EAE8E3; color:var(--y-black); overflow-x:hidden; }
-  .top-floating { position:fixed; top:14px; left:14px; right:14px; z-index:500; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
-  .brand-pill { background:var(--white); padding:9px 15px; border-radius:22px; font-weight:800; font-size:.95rem; box-shadow:0 4px 16px rgba(0,0,0,.14); display:flex; align-items:center; gap:6px; pointer-events:auto; }
+  :root { --y-yellow:#FFDE40; --y-black:#21201F; --y-bg:#F5F4F2; --y-gray:#8A8784; --white:#FFFFFF; --k-green:#00A859; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; margin:0; padding:0; }
+  body, html { height:100%; width:100%; background:var(--y-bg); color:var(--y-black); overflow-x:hidden; }
+  .top-floating { position:fixed; top:14px; left:14px; right:14px; z-index:900; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+  .brand-pill { background:var(--white); padding:9px 15px; border-radius:22px; box-shadow:0 4px 16px rgba(0,0,0,.12); display:flex; align-items:center; gap:8px; pointer-events:auto; font-weight:800; font-size:.95rem; }
   .brand-dot { width:10px; height:10px; border-radius:50%; background:var(--y-yellow); border:2px solid var(--y-black); }
-  .gps-circle-btn { width:44px; height:44px; border-radius:50%; background:var(--white); border:none; box-shadow:0 4px 16px rgba(0,0,0,.14); font-size:1.2rem; display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; }
+  .gps-circle-btn { width:44px; height:44px; border-radius:50%; background:var(--white); border:none; box-shadow:0 4px 16px rgba(0,0,0,.14); font-size:1.15rem; cursor:pointer; pointer-events:auto; display:flex; align-items:center; justify-content:center; }
   #map { height:41vh; width:100%; z-index:1; background:#e5e3df; }
-  .bottom-sheet { max-width:520px; margin:-24px auto 0; background:var(--white); padding:12px 16px 28px; border-radius:26px 26px 0 0; box-shadow:0 -8px 28px rgba(0,0,0,.12); position:relative; z-index:10; min-height:61vh; }
-  .sheet-handle { width:38px; height:4px; border-radius:2px; background:#DCDAD7; margin:0 auto 10px; }
-  .status-banner { background:var(--y-bg); padding:8px 12px; border-radius:12px; font-size:.83rem; font-weight:500; margin-bottom:10px; text-align:center; }
-  .route-card { background:var(--y-bg); border-radius:18px; padding:4px 14px; margin-bottom:10px; }
-  .route-row { display:flex; align-items:center; gap:12px; padding:10px 0; }
-  .route-row:first-child { border-bottom:1px solid var(--y-border); }
+  .bottom-sheet { position:relative; z-index:500; background:var(--white); margin-top:-22px; border-radius:26px 26px 0 0; padding:12px 16px 32px; box-shadow:0 -6px 24px rgba(0,0,0,.09); min-height:62vh; }
+  .sheet-handle { width:38px; height:4px; background:#E0DFDC; border-radius:4px; margin:0 auto 12px; }
+  .status-banner { background:var(--y-bg); border-radius:12px; padding:10px 12px; font-size:.82rem; font-weight:600; text-align:center; margin-bottom:12px; }
+  .route-card { background:var(--y-bg); border-radius:18px; padding:4px 14px; margin-bottom:12px; }
+  .route-row { display:flex; align-items:center; gap:12px; padding:11px 0; }
+  .route-row:first-child { border-bottom:1px solid #E6E4E0; }
   .dot-a { width:11px; height:11px; border-radius:50%; background:#FF3B30; flex-shrink:0; }
   .dot-b { width:11px; height:11px; border-radius:50%; background:var(--y-black); flex-shrink:0; }
   .route-input-wrap { flex:1; min-width:0; }
-  .route-label { font-size:.7rem; color:var(--y-gray); font-weight:600; display:block; }
-  #pointA, #pointB { width:100%; border:none; background:transparent; font-size:.96rem; font-weight:600; color:var(--y-black); padding:0; cursor:pointer; caret-color:transparent; text-overflow:ellipsis; }
+  .route-label { font-size:.72rem; color:var(--y-gray); display:block; }
+  #pointA, #pointB { width:100%; border:none; background:transparent; font-size:.95rem; font-weight:700; color:var(--y-black); text-overflow:ellipsis; }
   #pointA:focus, #pointB:focus { outline:none; }
-  .mini-gps-tag { background:var(--white); border:1px solid var(--y-border); border-radius:10px; padding:6px 10px; font-size:.76rem; font-weight:700; cursor:pointer; white-space:nowrap; }
-  .tariff-grid, .payment-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
-  .tariff-card { background:var(--y-bg); border:2px solid transparent; border-radius:16px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; }
-  .tariff-card.active { background:var(--white); border-color:var(--y-black); box-shadow:0 4px 14px rgba(0,0,0,.08); }
-  .tariff-title { font-weight:800; font-size:.94rem; }
-  .tariff-sub { font-size:.74rem; color:var(--y-gray); }
+  .mini-gps-tag { background:var(--white); border:none; border-radius:12px; padding:7px 10px; font-size:.76rem; font-weight:700; box-shadow:0 2px 6px rgba(0,0,0,.06); cursor:pointer; flex-shrink:0; }
+  .tariff-grid, .payment-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .tariff-card { background:var(--y-bg); border:2px solid transparent; border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+  .tariff-card.active { background:var(--white); border-color:var(--y-black); box-shadow:0 4px 12px rgba(0,0,0,.06); }
+  .tariff-title { font-weight:800; font-size:.95rem; }
+  .tariff-sub { font-size:.74rem; color:var(--y-gray); margin-top:2px; }
   .tariff-emoji { font-size:1.55rem; }
-  .pay-card { background:var(--y-bg); border:2px solid transparent; border-radius:14px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:700; font-size:.86rem; }
+  .pay-card { background:var(--y-bg); border:2px solid transparent; border-radius:14px; padding:11px 12px; font-weight:700; font-size:.86rem; cursor:pointer; text-align:center; }
   .pay-card.active { background:var(--white); border-color:var(--y-black); }
-  .pay-card.klever-active { background:var(--k-bg); border-color:var(--k-green); color:#065F46; }
-  #klever-box { display:none; background:var(--k-bg); border:1.5px solid #A7F3D0; border-radius:16px; padding:12px; margin-bottom:10px; }
-  .klever-row { display:flex; justify-content:space-between; align-items:center; background:var(--white); padding:7px 10px; border-radius:10px; margin-bottom:6px; border:1px solid #D1FAE5; }
+  .pay-card.klever-active { background:#EBF9F1; border-color:var(--k-green); color:#007A40; }
+  #klever-box { display:none; background:#EBF9F1; border:1.5px solid #B7EBD0; border-radius:16px; padding:12px 14px; margin-bottom:12px; }
+  .klever-row { display:flex; justify-content:space-between; align-items:center; margin-top:8px; background:var(--white); padding:8px 10px; border-radius:10px; }
   .klever-val { font-weight:800; font-size:.9rem; }
-  .klever-lbl { font-size:.7rem; color:var(--y-gray); }
-  .copy-btn { background:var(--k-green); color:var(--white); border:none; border-radius:8px; padding:6px 10px; font-size:.76rem; font-weight:700; cursor:pointer; }
-  .field-box { background:var(--y-bg); border-radius:14px; padding:10px 14px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
-  .field-box input { width:100%; border:none; background:transparent; font-size:.96rem; font-weight:600; color:var(--y-black); }
+  .klever-lbl { font-size:.7rem; color:var(--y-gray); display:block; }
+  .copy-btn { background:var(--k-green); color:var(--white); border:none; border-radius:8px; padding:6px 10px; font-size:.75rem; font-weight:700; cursor:pointer; }
+  .field-box { background:var(--y-bg); border-radius:14px; padding:10px 14px; margin-bottom:12px; }
+  .field-box input { width:100%; border:none; background:transparent; font-size:.95rem; font-weight:700; color:var(--y-black); }
   .field-box input:focus { outline:none; }
-  .summary-strip { display:flex; justify-content:space-between; align-items:center; padding:6px 4px; margin-bottom:8px; }
-  .dist-pill { background:var(--y-bg); padding:6px 12px; border-radius:10px; font-size:.84rem; font-weight:700; }
-  .price-total { font-size:1.45rem; font-weight:900; }
-  .price-note { font-size:.74rem; color:var(--y-gray); text-align:right; }
-  .btn-yandex { width:100%; padding:16px; background:var(--y-yellow); color:var(--y-black); border:none; border-radius:16px; font-size:1.1rem; font-weight:800; cursor:pointer; box-shadow:0 6px 18px rgba(255,222,64,.5); }
-  .btn-yandex:disabled { opacity:.6; }
-  .btn-reset { background:none; border:none; color:var(--y-gray); cursor:pointer; font-size:.83rem; font-weight:600; margin-top:8px; width:100%; padding:8px; }
-  #active-order-box { display:none; background:var(--y-bg); border:2px solid var(--y-yellow); padding:20px 16px; border-radius:20px; text-align:center; margin-top:8px; }
-  .loader-bar { height:5px; width:100%; background:#E2E0DC; border-radius:4px; overflow:hidden; margin:14px 0; }
-  .loader-bar-fill { height:100%; width:45%; background:var(--y-yellow); animation:slide 1.3s infinite ease-in-out; }
-  @keyframes slide { 0%{transform:translateX(-100%)} 100%{transform:translateX(250%)} }
-  .btn-cancel-order { width:100%; padding:13px; background:var(--white); color:#D93025; border:1.5px solid #F3D1CE; border-radius:14px; font-weight:700; cursor:pointer; margin-top:12px; }
-  #picker-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:10000; align-items:flex-end; justify-content:center; }
+  .summary-strip { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:4px 2px; }
+  .dist-pill { background:var(--y-bg); padding:8px 12px; border-radius:12px; font-size:.82rem; font-weight:700; }
+  .price-total { font-size:1.45rem; font-weight:900; text-align:right; }
+  .price-note { font-size:.72rem; color:var(--y-gray); text-align:right; }
+  .btn-yandex { width:100%; padding:16px; background:var(--y-yellow); color:var(--y-black); border:none; border-radius:16px; font-size:1.05rem; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(255,222,64,.45); }
+  .btn-yandex:disabled { opacity:.55; cursor:not-allowed; }
+  .btn-reset { width:100%; background:none; border:none; color:#D93025; font-weight:700; font-size:.85rem; margin-top:12px; cursor:pointer; padding:6px; }
+  #active-order-box { display:none; background:var(--y-bg); border-radius:18px; padding:18px; text-align:center; }
+  .loader-bar { height:5px; width:100%; background:#E0DFDC; border-radius:4px; overflow:hidden; margin:12px 0; }
+  .loader-bar-fill { height:100%; width:45%; background:var(--y-yellow); animation:slide 1.2s infinite ease-in-out; }
+  @keyframes slide { 0%{transform:translateX(-100%)} 100%{transform:translateX(230%)} }
+  .btn-cancel-order { width:100%; padding:13px; background:var(--white); border:1.5px solid #D93025; color:#D93025; border-radius:14px; font-weight:800; margin-top:14px; cursor:pointer; }
+  #picker-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:2000; align-items:flex-end; }
   #picker-overlay.open { display:flex; }
-  .picker-box { background:var(--white); width:100%; max-width:520px; height:94vh; border-radius:24px 24px 0 0; display:flex; flex-direction:column; padding:16px; gap:10px; }
+  .picker-box { background:var(--white); width:100%; height:86vh; border-radius:24px 24px 0 0; padding:14px; display:flex; flex-direction:column; gap:10px; }
   #picker-search-row { display:flex; gap:8px; }
-  #picker-search { flex:1; padding:12px; border:none; border-radius:14px; font-size:1rem; background:var(--y-bg); }
-  #picker-search-btn { padding:12px 16px; background:var(--y-black); color:var(--y-yellow); border:none; border-radius:14px; font-weight:700; cursor:pointer; }
-  #picker-map { flex:1; min-height:260px; border-radius:16px; background:#e5e3df; z-index:1; }
+  #picker-search { flex:1; padding:12px; border:1.5px solid #E0DFDC; border-radius:12px; font-size:.95rem; }
+  #picker-search-btn { padding:12px 16px; background:var(--y-black); color:var(--white); border:none; border-radius:12px; font-weight:700; }
+  #picker-map { flex:1; min-height:260px; border-radius:16px; overflow:hidden; position:relative; }
+  .center-pin { position:absolute; top:50%; left:50%; transform:translate(-50%,-100%); z-index:999; font-size:2rem; pointer-events:none; }
   .picker-actions { display:flex; gap:10px; }
-  #picker-cancel { flex:1; padding:14px; background:var(--y-bg); border:none; border-radius:14px; font-weight:700; cursor:pointer; }
-  #picker-confirm { flex:2; padding:14px; background:var(--y-yellow); color:var(--y-black); border:none; border-radius:14px; font-weight:800; cursor:pointer; }
+  #picker-cancel { flex:1; padding:14px; background:var(--y-bg); border:none; border-radius:14px; font-weight:700; }
+  #picker-confirm { flex:2; padding:14px; background:var(--y-yellow); border:none; border-radius:14px; font-weight:800; }
 </style>
 </head>
 <body>
 
 <div class="top-floating">
-  <div class="brand-pill"><span class="brand-dot"></span> Такси ПМР</div>
-  <button class="gps-circle-btn" onclick="useMyLocation()">➤</button>
+  <div class="brand-pill"><span class="brand-dot"></span><span>Такси ПМР</span></div>
+  <button class="gps-circle-btn" onclick="useGPS()">➤</button>
 </div>
 
 <div id="map"></div>
@@ -92,38 +92,43 @@
     <div class="status-banner" id="status-text">Укажите адрес подачи и куда поедем</div>
 
     <div class="route-card">
-      <div class="route-row">
+      <div class="route-row" onclick="openPicker('A')">
         <div class="dot-a"></div>
         <div class="route-input-wrap">
           <span class="route-label">Откуда</span>
-          <input type="text" id="pointA" readonly placeholder="Нажмите, чтобы выбрать на карте" onclick="openPicker('A')">
+          <input type="text" id="pointA" readonly placeholder="Нажмите, чтобы выбрать на карте">
         </div>
-        <button class="mini-gps-tag" onclick="useMyLocation()">📍 Я здесь</button>
+        <button class="mini-gps-tag" onclick="event.stopPropagation(); useGPS()">📍 Я здесь</button>
       </div>
-      <div class="route-row">
+      <div class="route-row" onclick="openPicker('B')">
         <div class="dot-b"></div>
         <div class="route-input-wrap">
           <span class="route-label">Куда</span>
-          <input type="text" id="pointB" readonly placeholder="Куда едем?" onclick="openPicker('B')">
+          <input type="text" id="pointB" readonly placeholder="Куда едем?">
         </div>
       </div>
     </div>
 
     <div class="tariff-grid">
-      <div class="tariff-card active" id="tab-taxi" onclick="selectService('taxi')">
+      <div class="tariff-card active" id="tab-taxi" onclick="setService('taxi')">
         <div><div class="tariff-title">Такси</div><div class="tariff-sub">от 16 ₽ • ~3 мин</div></div>
         <div class="tariff-emoji">🚕</div>
       </div>
-      <div class="tariff-card" id="tab-curier" onclick="selectService('curier')">
+      <div class="tariff-card" id="tab-curier" onclick="setService('curier')">
         <div><div class="tariff-title">Курьер</div><div class="tariff-sub">от 20 ₽ • Доставка</div></div>
         <div class="tariff-emoji">📦</div>
       </div>
     </div>
 
     <div class="payment-grid">
-      <div class="pay-card active" id="pay-cash" onclick="selectPayment('cash')">💵 Наличными</div>
-      <div class="pay-card" id="pay-klever" onclick="selectPayment('klever')">🍀 Клевер (АПБ)</div>
+      <div class="pay-card active" id="pay-cash" onclick="setPay('cash')">💵 Наличными</div>
+      <div class="pay-card" id="pay-klever" onclick="setPay('klever')">🍀 Клевер (АПБ)</div>
     </div>
 
     <div id="klever-box">
-      <div style="font-weight:800;font-size:.88rem;color:#065F46;margin-bottom:8px;">🍀 Перевод на Клевер (Агропромбанк)</div>
+      <div style="font-weight:800;font-size:.84rem;color:#007A40;">Перевод по Клеверу (Агропромбанк):</div>
+      <div class="klever-row">
+        <div><span class="klever-lbl">Номер телефона</span><span class="klever-val" id="kl-phone"></span></div>
+        <button class="copy-btn" onclick="copyText(MY_KLEVER_PHONE, this)">Копировать</button>
+      </div>
+      <div class="klever-row">
