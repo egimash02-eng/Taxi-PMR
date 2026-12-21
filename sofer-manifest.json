@@ -1,17 +1,21 @@
 {
-  "id": "/sofer",
   "name": "Dispecerat Șoferi PMR",
   "short_name": "Șoferi PMR",
-  "description": "Panou pentru șoferi și curieri: preia și finalizează comenzi",
-  "lang": "ro",
-  "start_url": "/sofer",
-  "scope": "/sofer",
+  "start_url": "sofer.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#121212",
   "theme_color": "#121212",
   "icons": [
-    { "src": "/icons/driver-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/driver-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icons/driver-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/driver-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
