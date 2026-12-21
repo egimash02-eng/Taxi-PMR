@@ -81,18 +81,17 @@ onSnapshot(q, (snapshot) => {
   snapshot.forEach((docSnap) => {
     const o = docSnap.data(), id = docSnap.id;
     const [latA, lngA] = o.punctA.split(',').map(s => s.trim());
-    const [latB, lngB] = o.punctB.split(',').map(s => s.trim());
     
     // Link Google Maps cu traseul complet de la Punct A la Punct B
     const gm = h + "www.google." + "com/maps/dir/?api=1";
-    const googleMapsRoute = `${gm}&origin=${encodeURIComponent(latA + ',' + lngA)}&destination=${encodeURIComponent(latB + ',' + lngB)}&travelmode=driving`;
+    const googleMapsRoute = `${gm}&origin=${encodeURIComponent(o.punctA)}&destination=${encodeURIComponent(o.punctB)}&travelmode=driving`;
 
     // Link OpenStreetMap pentru Punct A
     const osm = h + "www.openstreetmap." + "org/";
     const mapLinkA = `${osm}?mlat=${latA}&mlon=${lngA}#map=17/${latA}/${lngA}`;
 
-    // Link Yandex Navigator cu traseul de la Punct A la Punct B
-    const yandexNaviLink = `yandexnavi://build_route_on_map?lat_from=${latA}&lon_from=${lngA}&lat_to=${latB}&lon_to=${lngB}`;
+    // Link Yandex Navigator către destinația clientului (Punct B)
+    const yandexNaviLink = `https://yandex.com{encodeURIComponent(o.punctB)}&rtt=auto`;
     
     const card = document.createElement('div');
     card.className = `card ${o.status}`;
@@ -107,7 +106,7 @@ onSnapshot(q, (snapshot) => {
       <a href="${googleMapsRoute}" target="_blank" class="btn btn-gmaps">🗺️ Traseu în Google Maps (A → B)</a>
       <div class="map-row">
         <a href="${mapLinkA}" target="_blank" class="btn btn-map">📍 Punct A</a>
-        <a href="${yandexNaviLink}" class="btn btn-yandex">🧭 Yandex Navigator</a>
+        <a href="${yandexNaviLink}" target="_blank" class="btn btn-yandex">🧭 Yandex: ${o.punctB}</a>
       </div>
       ${o.status === 'noua'
         ? `<button class="btn btn-accept" onclick="acceptOrder('${id}')">✅ Acceptă Comanda</button>`
