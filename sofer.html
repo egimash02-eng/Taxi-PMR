@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispecerat Șoferi PMR</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { margin: 0; padding: 0; background: #1a1a1a; color: #fff; }
+        .header { background: #ffcc00; color: #111; padding: 15px; text-align: center; font-weight: 800; font-size: 1.2rem; }
+        .container { max-width: 500px; margin: 0 auto; padding: 15px; }
+        .driver-setup { background: #2c2c2c; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .driver-setup input { width: 100%; padding: 10px; border-radius: 8px; border: none; margin-top: 8px; font-size: 1rem; }
+        .card { background: #2c2c2c; border-left: 5px solid #ffcc00; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .card.acceptata { border-left-color: #28a745; }
+        .badge { display: inline-block; background: #ffcc00; color: #111; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; }
+        .price { float: right; font-size: 1.3rem; font-weight: bold; color: #28a745; }
+        .info { margin: 10px 0; font-size: 0.95rem; line-height: 1.5; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+        .btn-accept { background: #28a745; color: #fff; }
+        .btn-map { background: #007bff; color: #fff; text-decoration: none; display: block; text-align: center; }
+        .btn-done { background: #6c757d; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">🚖 Panou Șoferi & Curieri</div>
+    <div class="container">
+        <div class="driver-setup">
+            <label style="font-size: 0.85rem; color: #ccc;">Datele tale (apar clientului când preiei comanda):</label>
+            <input type="text" id="driver-name" placeholder="ex: Ion - Toyota Prius Albă (T 123 AB)">
+        </div>
+
+        <h3 style="margin-bottom: 10px;">Comenzi Active:</h3>
+        <div id="orders-list"><p style="color: #888;">Se încarcă comenzile...</p></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://gstatic.com";
+        import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } from "https://gstatic.com";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
+            authDomain: "https://firebaseapp.com",
+            projectId: "taxi-pnr",
+            storageBucket: "taxi-pnr.firebasestorage.app",
+            messagingSenderId: "965343805815",
+            appId: "1:965343805815:web:d56f9e554f5d39f0aca172",
+            measurementId: "G-P35FCFP7VB"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const driverInput = document.getElementById('driver-name');
+        driverInput.value = localStorage.getItem('soferInfo') || '';
+        driverInput.addEventListener('input', () => localStorage.setItem('soferInfo', driverInput.value));
+
+        const q = query(collection(db, "comenzi"), where("status", "in", ["noua", "acceptata"]));
+
+        onSnapshot(q, (snapshot) => {
+            const list = document.getElementById('orders-list');
+            list.innerHTML = '';
+
+            if (snapshot.empty) {
+                list.innerHTML = '<p style="color: #888; text-align:center;">Momentan nu sunt comenzi noi.</p>';
+                return;
+            }
+
+            snapshot.forEach((docSnap) => {
+                const o = docSnap.data();
+                const id = docSnap.id;
+                const [latA, lngA] = o.punctA.split(',').map(s => s.trim());
+                const [latB, lngB] = o.punctB.split(',').map(s => s.trim());
+
+                const mapLinkA = `https://openstreetmap.org{latA}&mlon=${lngA}#map=17/${latA}/${lngA}`;
+                const mapLinkB = `https://openstreetmap.org{latB}&mlon=${lngB}#map=17/${latB}/${lngB}`;
+
+                const card = document.createElement('div');
+                card.className = `card ${o.status}`;
+                card.innerHTML = `
+                    <div>
+                        <span class="badge">${o.serviciu}</span>
+                        <span class="price">${o.pret} руб. (${o.distanta})</span>
+                    </div>
+                    <div class="info">
+                        📞 <b>Tel:</b> <a href="tel:${o.telefon}" style="color:#ffcc00;">${o.telefon}</a><br>
+                        ${o.detalii ? `📝 <b>Detalii:</b> ${o.detalii}<br>` : ''}
+                        📍 <b>Plecare:</b> ${o.punctA}<br>
+                        🏁 <b>Destinație:</b> ${o.punctB}
+                    </div>
+                    <a href="${mapLinkA}" target="_blank" class="btn btn-map">🗺️ Deschide Punct A pe Hartă</a>
+                    <a href="${mapLinkB}" target="_blank" class="btn btn-map" style="background:#17a2b8;">🏁 Deschide Punct B pe Hartă</a>
+                    ${o.status === 'noua' 
+                        ? `<button class="btn btn-accept" onclick="acceptOrder('${id}')">✅ Acceptă Comanda</button>`
+                        : `<p style="color:#28a745; font-weight:bold; margin:8px 0;">Preluată de: ${o.soferInfo}</p>
+                           <button class="btn btn-done" onclick="finishOrder('${id}')">🏁 Finalizează Cursa</button>`
+                    }
+                `;
+                list.appendChild(card);
+            });
+        });
+
+        window.acceptOrder = async function(id) {
+            const info = document.getElementById('driver-name').value.trim();
+            if (!info) return alert("Scrie sus numele și mașina ta înainte să preiei comanda!");
+            await updateDoc(doc(db, "comenzi", id), { status: "acceptata", soferInfo: info });
+        };
+
+        window.finishOrder = async function(id) {
+            await updateDoc(doc(db, "comenzi", id), { status: "finalizata" });
+        };
+    </script>
+</body>
+</html>
