@@ -1,339 +1,129 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Taxi & Curier PMR</title>
+<title>Такси и Курьер ПМР</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/icons/taxi-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/taxi-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/taxi-180.png">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#ffcc00">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Taxi PMR">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFDE40">
+<script>
+  // ============================================================
+  // ВПИШИ СЮДА СВОИ РЕКВИЗИТЫ КЛЕВЕР (АГРОПРОМБАНК):
+  const MY_KLEVER_PHONE = "077631234";         
+  const MY_KLEVER_CARD  = "9104 0111 0983 0565";  // Номер твоей карты Радуга / Клевер
+  // ============================================================
+</script>
 <style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:0;background:#f4f6f8;color:#1d1d1f}
-.header{background:linear-gradient(135deg,#ffd60a,#ffb703);color:#111;padding:14px;text-align:center;font-weight:800;font-size:1.15rem;letter-spacing:.2px;box-shadow:0 2px 10px rgba(0,0,0,.08);position:relative;z-index:3}
-#map{height:40vh;width:100%;z-index:1;background:#e5e3df}
-.container{max-width:500px;margin:-22px auto 20px;background:#fff;padding:20px 18px;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.10);position:relative;z-index:2}
-.container::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:#e2e5e9;margin:-8px auto 14px}
-.service-tabs{display:flex;gap:6px;margin-bottom:14px;background:#f1f3f5;padding:5px;border-radius:16px}
-.tab{flex:1;padding:12px;text-align:center;border-radius:12px;cursor:pointer;font-weight:700;color:#555;transition:background .2s,color .2s,box-shadow .2s;user-select:none}
-.tab.active{background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.10),inset 0 -3px 0 #ffcc00}
-.instructions{background:#eef6ff;color:#0056b3;padding:11px;border-radius:12px;font-size:0.88rem;margin-bottom:12px;text-align:center;border:1px solid #d6e8ff}
-.gps-btn{width:100%;padding:12px;background:#fff;border:1.5px solid #dde1e6;border-radius:12px;font-weight:600;font-size:.95rem;color:#222;margin-bottom:14px;cursor:pointer;transition:border-color .2s,background .2s,transform .1s}
-.gps-btn:hover{border-color:#ffcc00;background:#fffbea}
-.gps-btn:active{transform:scale(.98)}
-.input-group{margin-bottom:12px}
-.input-group label{display:block;font-size:0.8rem;font-weight:600;color:#6b7280;margin-bottom:5px}
-.input-group input{width:100%;padding:12px 13px;border:1.5px solid #e1e4e8;border-radius:12px;font-size:1rem;background:#fafbfc;transition:border-color .2s,box-shadow .2s,background .2s}
-.input-group input:focus{outline:none;border-color:#ffcc00;background:#fff;box-shadow:0 0 0 4px rgba(255,204,0,.22)}
-.price-box{background:linear-gradient(135deg,#f8f9fa,#f1f3f5);border:1px solid #e9ecef;padding:15px 16px;border-radius:16px;margin:16px 0;display:flex;justify-content:space-between;align-items:center}
-.price-value{font-size:1.6rem;font-weight:800;color:#1f9d47}
-.btn-order{width:100%;padding:16px;background:linear-gradient(180deg,#1f1f1f,#0b0b0b);color:#ffcc00;border:none;border-radius:14px;font-size:1.1rem;font-weight:800;letter-spacing:.3px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .1s,box-shadow .2s,opacity .2s}
-.btn-order:hover{box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.btn-order:active{transform:scale(.98)}
-.btn-order:disabled{opacity:.6;cursor:wait}
-.btn-reset{background:none;border:none;color:#dc3545;cursor:pointer;font-size:0.88rem;font-weight:600;margin-top:10px;width:100%;padding:10px;border-radius:10px;transition:background .2s}
-.btn-reset:hover{background:#fdecee}
-#active-order-box{display:none;background:#fffbea;border:1.5px solid #ffcc00;padding:18px;border-radius:18px;text-align:center;margin-top:15px;box-shadow:0 4px 14px rgba(255,204,0,.18)}
-#picker-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:flex-end;justify-content:center}
-#picker-overlay.open{display:flex}
-.picker-box{background:#fff;width:100%;max-width:500px;height:100%;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:16px;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
-.picker-title{font-weight:800;font-size:1.05rem;text-align:center}
-#picker-search-row{display:flex;gap:8px}
-#picker-search{flex:1;padding:12px 13px;border:1.5px solid #e1e4e8;border-radius:12px;font-size:1rem;background:#fafbfc}
-#picker-search:focus{outline:none;border-color:#ffcc00;box-shadow:0 0 0 4px rgba(255,204,0,.22)}
-#picker-search-btn{padding:12px 16px;background:#1f1f1f;color:#ffcc00;border:none;border-radius:12px;font-weight:700;cursor:pointer}
-#picker-map{flex:1;min-height:280px;border-radius:14px;background:#e5e3df;z-index:1}
-#picker-status{font-size:.85rem;color:#555;text-align:center;min-height:1.3em}
-.picker-actions{display:flex;gap:10px}
-#picker-cancel{flex:1;padding:13px;background:#f1f3f5;border:none;border-radius:12px;font-weight:700;color:#333;cursor:pointer}
-#picker-confirm{flex:2;padding:13px;background:linear-gradient(180deg,#1f1f1f,#0b0b0b);color:#ffcc00;border:none;border-radius:12px;font-weight:800;font-size:1rem;cursor:pointer}
-#pointA,#pointB{cursor:pointer;caret-color:transparent}
+  :root { --y-yellow:#FFDE40; --y-black:#21201F; --y-bg:#F5F4F2; --y-gray:#8A8784; --y-border:#E6E4E0; --k-green:#16A34A; --k-bg:#ECFDF5; --white:#FFFFFF; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+  body, html { margin:0; padding:0; height:100%; width:100%; background:#EAE8E3; color:var(--y-black); overflow-x:hidden; }
+  .top-floating { position:fixed; top:14px; left:14px; right:14px; z-index:500; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+  .brand-pill { background:var(--white); padding:9px 15px; border-radius:22px; font-weight:800; font-size:.95rem; box-shadow:0 4px 16px rgba(0,0,0,.14); display:flex; align-items:center; gap:6px; pointer-events:auto; }
+  .brand-dot { width:10px; height:10px; border-radius:50%; background:var(--y-yellow); border:2px solid var(--y-black); }
+  .gps-circle-btn { width:44px; height:44px; border-radius:50%; background:var(--white); border:none; box-shadow:0 4px 16px rgba(0,0,0,.14); font-size:1.2rem; display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; }
+  #map { height:41vh; width:100%; z-index:1; background:#e5e3df; }
+  .bottom-sheet { max-width:520px; margin:-24px auto 0; background:var(--white); padding:12px 16px 28px; border-radius:26px 26px 0 0; box-shadow:0 -8px 28px rgba(0,0,0,.12); position:relative; z-index:10; min-height:61vh; }
+  .sheet-handle { width:38px; height:4px; border-radius:2px; background:#DCDAD7; margin:0 auto 10px; }
+  .status-banner { background:var(--y-bg); padding:8px 12px; border-radius:12px; font-size:.83rem; font-weight:500; margin-bottom:10px; text-align:center; }
+  .route-card { background:var(--y-bg); border-radius:18px; padding:4px 14px; margin-bottom:10px; }
+  .route-row { display:flex; align-items:center; gap:12px; padding:10px 0; }
+  .route-row:first-child { border-bottom:1px solid var(--y-border); }
+  .dot-a { width:11px; height:11px; border-radius:50%; background:#FF3B30; flex-shrink:0; }
+  .dot-b { width:11px; height:11px; border-radius:50%; background:var(--y-black); flex-shrink:0; }
+  .route-input-wrap { flex:1; min-width:0; }
+  .route-label { font-size:.7rem; color:var(--y-gray); font-weight:600; display:block; }
+  #pointA, #pointB { width:100%; border:none; background:transparent; font-size:.96rem; font-weight:600; color:var(--y-black); padding:0; cursor:pointer; caret-color:transparent; text-overflow:ellipsis; }
+  #pointA:focus, #pointB:focus { outline:none; }
+  .mini-gps-tag { background:var(--white); border:1px solid var(--y-border); border-radius:10px; padding:6px 10px; font-size:.76rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .tariff-grid, .payment-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .tariff-card { background:var(--y-bg); border:2px solid transparent; border-radius:16px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; }
+  .tariff-card.active { background:var(--white); border-color:var(--y-black); box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .tariff-title { font-weight:800; font-size:.94rem; }
+  .tariff-sub { font-size:.74rem; color:var(--y-gray); }
+  .tariff-emoji { font-size:1.55rem; }
+  .pay-card { background:var(--y-bg); border:2px solid transparent; border-radius:14px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:700; font-size:.86rem; }
+  .pay-card.active { background:var(--white); border-color:var(--y-black); }
+  .pay-card.klever-active { background:var(--k-bg); border-color:var(--k-green); color:#065F46; }
+  #klever-box { display:none; background:var(--k-bg); border:1.5px solid #A7F3D0; border-radius:16px; padding:12px; margin-bottom:10px; }
+  .klever-row { display:flex; justify-content:space-between; align-items:center; background:var(--white); padding:7px 10px; border-radius:10px; margin-bottom:6px; border:1px solid #D1FAE5; }
+  .klever-val { font-weight:800; font-size:.9rem; }
+  .klever-lbl { font-size:.7rem; color:var(--y-gray); }
+  .copy-btn { background:var(--k-green); color:var(--white); border:none; border-radius:8px; padding:6px 10px; font-size:.76rem; font-weight:700; cursor:pointer; }
+  .field-box { background:var(--y-bg); border-radius:14px; padding:10px 14px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .field-box input { width:100%; border:none; background:transparent; font-size:.96rem; font-weight:600; color:var(--y-black); }
+  .field-box input:focus { outline:none; }
+  .summary-strip { display:flex; justify-content:space-between; align-items:center; padding:6px 4px; margin-bottom:8px; }
+  .dist-pill { background:var(--y-bg); padding:6px 12px; border-radius:10px; font-size:.84rem; font-weight:700; }
+  .price-total { font-size:1.45rem; font-weight:900; }
+  .price-note { font-size:.74rem; color:var(--y-gray); text-align:right; }
+  .btn-yandex { width:100%; padding:16px; background:var(--y-yellow); color:var(--y-black); border:none; border-radius:16px; font-size:1.1rem; font-weight:800; cursor:pointer; box-shadow:0 6px 18px rgba(255,222,64,.5); }
+  .btn-yandex:disabled { opacity:.6; }
+  .btn-reset { background:none; border:none; color:var(--y-gray); cursor:pointer; font-size:.83rem; font-weight:600; margin-top:8px; width:100%; padding:8px; }
+  #active-order-box { display:none; background:var(--y-bg); border:2px solid var(--y-yellow); padding:20px 16px; border-radius:20px; text-align:center; margin-top:8px; }
+  .loader-bar { height:5px; width:100%; background:#E2E0DC; border-radius:4px; overflow:hidden; margin:14px 0; }
+  .loader-bar-fill { height:100%; width:45%; background:var(--y-yellow); animation:slide 1.3s infinite ease-in-out; }
+  @keyframes slide { 0%{transform:translateX(-100%)} 100%{transform:translateX(250%)} }
+  .btn-cancel-order { width:100%; padding:13px; background:var(--white); color:#D93025; border:1.5px solid #F3D1CE; border-radius:14px; font-weight:700; cursor:pointer; margin-top:12px; }
+  #picker-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:10000; align-items:flex-end; justify-content:center; }
+  #picker-overlay.open { display:flex; }
+  .picker-box { background:var(--white); width:100%; max-width:520px; height:94vh; border-radius:24px 24px 0 0; display:flex; flex-direction:column; padding:16px; gap:10px; }
+  #picker-search-row { display:flex; gap:8px; }
+  #picker-search { flex:1; padding:12px; border:none; border-radius:14px; font-size:1rem; background:var(--y-bg); }
+  #picker-search-btn { padding:12px 16px; background:var(--y-black); color:var(--y-yellow); border:none; border-radius:14px; font-weight:700; cursor:pointer; }
+  #picker-map { flex:1; min-height:260px; border-radius:16px; background:#e5e3df; z-index:1; }
+  .picker-actions { display:flex; gap:10px; }
+  #picker-cancel { flex:1; padding:14px; background:var(--y-bg); border:none; border-radius:14px; font-weight:700; cursor:pointer; }
+  #picker-confirm { flex:2; padding:14px; background:var(--y-yellow); color:var(--y-black); border:none; border-radius:14px; font-weight:800; cursor:pointer; }
 </style>
 </head>
 <body>
-<div class="header">🚕 Taxi & Curier PMR</div>
+
+<div class="top-floating">
+  <div class="brand-pill"><span class="brand-dot"></span> Такси ПМР</div>
+  <button class="gps-circle-btn" onclick="useMyLocation()">➤</button>
+</div>
+
 <div id="map"></div>
-<div class="container">
-<div id="order-form">
-<div class="service-tabs">
-<div class="tab active" id="tab-taxi" onclick="selectService('taxi')">🚕 Taxi</div>
-<div class="tab" id="tab-curier" onclick="selectService('curier')">📦 Curier</div>
-</div>
-<div class="instructions" id="status-text">👆 Apasă pe <b>Punct A</b> sau <b>Punct B</b> pentru a alege locația pe hartă</div>
-<button class="gps-btn" onclick="useMyLocation()">📍 Locația mea GPS (Punct A)</button>
-<div class="input-group"><label>📍 Punct A (Plecare):</label><input type="text" id="pointA" readonly placeholder="Apasă pentru hartă / căutare adresă..." onclick="openPicker('A')"></div>
-<div class="input-group"><label>🏁 Punct B (Destinație):</label><input type="text" id="pointB" readonly placeholder="Apasă pentru hartă / căutare adresă..." onclick="openPicker('B')"></div>
-<div class="input-group"><label>📞 Telefon (IDC / Moldcell / Orange):</label><input type="tel" id="phone" placeholder="ex: 0 777 XXXXX"></div>
-<div class="input-group" id="comment-group" style="display:none"><label>📝 Detalii colet:</label><input type="text" id="comment" placeholder="ex: Pachet mic, ap. 12"></div>
-<div class="price-box">
-<div><div style="font-size:0.82rem;color:#666">Distanță:</div><div id="distance-display" style="font-weight:bold">0.0 km</div></div>
-<div style="text-align:right"><div style="font-size:0.82rem;color:#666">Total (Cash):</div><div class="price-value"><span id="price-display">0</span> руб.</div></div>
-</div>
-<button class="btn-order" id="submit-btn" onclick="submitOrder()">Comandă Acum</button>
-<button class="btn-reset" onclick="resetMap()">Resetează punctele</button>
-</div>
-<div id="active-order-box">
-<h3 id="order-status-title" style="margin-top:0">⏳ Căutăm un șofer...</h3>
-<p id="order-status-desc">Comanda ta a fost trimisă către șoferii disponibili.</p>
-<button class="btn-reset" onclick="cancelActiveOrder()">Anulează comanda</button>
-</div>
-</div>
 
-<script type="module">
-const h = "https://";
-const u = h + "unpkg." + "com/leaflet@1.9.4/dist/";
-const fb = h + "www.gstatic." + "com/firebasejs/10.8.0/";
+<div class="bottom-sheet">
+  <div class="sheet-handle"></div>
+  <div id="order-form">
+    <div class="status-banner" id="status-text">Укажите адрес подачи и куда поедем</div>
 
-const css = document.createElement("link");
-css.rel = "stylesheet";
-css.href = u + "leaflet.css";
-document.head.appendChild(css);
+    <div class="route-card">
+      <div class="route-row">
+        <div class="dot-a"></div>
+        <div class="route-input-wrap">
+          <span class="route-label">Откуда</span>
+          <input type="text" id="pointA" readonly placeholder="Нажмите, чтобы выбрать на карте" onclick="openPicker('A')">
+        </div>
+        <button class="mini-gps-tag" onclick="useMyLocation()">📍 Я здесь</button>
+      </div>
+      <div class="route-row">
+        <div class="dot-b"></div>
+        <div class="route-input-wrap">
+          <span class="route-label">Куда</span>
+          <input type="text" id="pointB" readonly placeholder="Куда едем?" onclick="openPicker('B')">
+        </div>
+      </div>
+    </div>
 
-await new Promise((res) => {
-  const scr = document.createElement("script");
-  scr.src = u + "leaflet.js";
-  scr.onload = res;
-  document.head.appendChild(scr);
-});
+    <div class="tariff-grid">
+      <div class="tariff-card active" id="tab-taxi" onclick="selectService('taxi')">
+        <div><div class="tariff-title">Такси</div><div class="tariff-sub">от 16 ₽ • ~3 мин</div></div>
+        <div class="tariff-emoji">🚕</div>
+      </div>
+      <div class="tariff-card" id="tab-curier" onclick="selectService('curier')">
+        <div><div class="tariff-title">Курьер</div><div class="tariff-sub">от 20 ₽ • Доставка</div></div>
+        <div class="tariff-emoji">📦</div>
+      </div>
+    </div>
 
-const { initializeApp } = await import(fb + "firebase-app.js");
-const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc } = await import(fb + "firebase-firestore.js");
+    <div class="payment-grid">
+      <div class="pay-card active" id="pay-cash" onclick="selectPayment('cash')">💵 Наличными</div>
+      <div class="pay-card" id="pay-klever" onclick="selectPayment('klever')">🍀 Клевер (АПБ)</div>
+    </div>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-  authDomain: "taxi-pnr.firebaseapp." + "com",
-  projectId: "taxi-pnr",
-  storageBucket: "taxi-pnr.firebasestorage." + "app",
-  messagingSenderId: "965343805815",
-  appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const TARIFE = { taxi: { pornire: 15, perKm: 5 }, curier: { pornire: 20, perKm: 6 } };
-let currentService = 'taxi', markerA = null, markerB = null, routeLine = null, currentOrderId = null;
-
-const map = L.map('map').setView([46.8316, 29.4711], 13);
-L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-
-const BENDER_CENTER = [46.8316, 29.4711];
-let pickerMap = null, pickerMarker = null, pickerTarget = null, routeSeq = 0;
-
-window.useMyLocation = function() {
-  if (!navigator.geolocation) return alert("GPS indisponibil.");
-  navigator.geolocation.getCurrentPosition((pos) => {
-    const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
-    if (markerA) map.removeLayer(markerA);
-    markerA = L.marker(latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
-    map.setView(latlng, 15);
-    document.getElementById('pointA').value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-    document.getElementById('status-text').innerHTML = "👆 Acum apasă pe hartă pentru <b>Destinație (B)</b>";
-    if (markerB) calculateRoute();
-  }, () => alert("Activează locația (GPS) în telefon."));
-};
-
-map.on('click', (e) => {
-  if (!markerA) {
-    markerA = L.marker(e.latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
-    document.getElementById('pointA').value = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-    document.getElementById('status-text').innerHTML = "👆 Acum apasă pe hartă pentru <b>Destinație (B)</b>";
-  } else if (!markerB) {
-    markerB = L.marker(e.latlng).addTo(map).bindPopup("Destinație (B)").openPopup();
-    document.getElementById('pointB').value = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-    document.getElementById('status-text').innerHTML = "✅ Rută calculată!";
-    calculateRoute();
-  }
-});
-
-window.openPicker = function(target) {
-  pickerTarget = target;
-  document.getElementById('picker-title').innerText = target === 'A' ? '📍 Selectează Punctul A (Plecare)' : '🏁 Selectează Punctul B (Destinație)';
-  document.getElementById('picker-search').value = "";
-  document.getElementById('picker-status').innerText = "Apasă pe hartă sau trage pinul, apoi confirmă.";
-  document.getElementById('picker-overlay').classList.add('open');
-  if (!pickerMap) {
-    pickerMap = L.map('picker-map').setView(BENDER_CENTER, 13);
-    L.tileLayer(h + 'tile.openstreetmap.' + 'org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pickerMap);
-    pickerMap.on('click', (e) => setPickerPin(e.latlng));
-    pickerMarker = null;
-  }
-  setTimeout(() => { pickerMap.invalidateSize(); setPickerPin((target === 'A' ? markerA : markerB) ? (target === 'A' ? markerA : markerB).getLatLng() : L.latLng(BENDER_CENTER)); }, 60);
-};
-
-function setPickerPin(latlng) {
-  if (!pickerMap) return;
-  if (pickerMarker) pickerMap.removeLayer(pickerMarker);
-  pickerMarker = L.marker(latlng, { draggable: true }).addTo(pickerMap);
-  pickerMap.setView(latlng, Math.max(pickerMap.getZoom(), 14));
-}
-
-window.closePicker = function() {
-  document.getElementById('picker-overlay').classList.remove('open');
-};
-
-window.searchAddress = async function() {
-  const q = document.getElementById('picker-search').value.trim();
-  if (!q || !pickerMap) return;
-  const st = document.getElementById('picker-status');
-  st.innerText = "Se caută adresa...";
-  try {
-    const res = await fetch(h + 'nominatim.openstreetmap.' + 'org/search?format=json&limit=1&accept-language=ro&q=' + encodeURIComponent(q));
-    const data = await res.json();
-    if (!data || !data.length) { st.innerText = "Adresa nu a fost găsită. Încearcă altă căutare."; return; }
-    setPickerPin(L.latLng(parseFloat(data[0].lat), parseFloat(data[0].lon)));
-    st.innerText = "📍 " + data[0].display_name;
-  } catch (e) {
-    st.innerText = "Eroare la căutare. Încearcă din nou.";
-  }
-};
-
-window.confirmPicker = async function() {
-  if (!pickerMarker || !pickerTarget) return;
-  const latlng = pickerMarker.getLatLng();
-  const st = document.getElementById('picker-status');
-  st.innerText = "Se încarcă adresa...";
-  let name = latlng.lat.toFixed(5) + ", " + latlng.lng.toFixed(5);
-  try {
-    const res = await fetch(h + 'nominatim.openstreetmap.' + 'org/reverse?format=json&accept-language=ro&lat=' + latlng.lat + '&lon=' + latlng.lng);
-    const data = await res.json();
-    if (data && data.display_name) name = data.display_name;
-  } catch (e) {}
-  if (pickerTarget === 'A') {
-    if (markerA) map.removeLayer(markerA);
-    markerA = L.marker(latlng).addTo(map).bindPopup("Plecare (A)").openPopup();
-    document.getElementById('pointA').value = name;
-  } else {
-    if (markerB) map.removeLayer(markerB);
-    markerB = L.marker(latlng).addTo(map).bindPopup("Destinație (B)").openPopup();
-    document.getElementById('pointB').value = name;
-  }
-  closePicker();
-  map.setView(latlng, Math.max(map.getZoom(), 14));
-  if (markerA && markerB) {
-    document.getElementById('status-text').innerHTML = "✅ Rută calculată!";
-    calculateRoute();
-  } else {
-    document.getElementById('status-text').innerHTML = "👆 Acum selectează <b>Punctul B (Destinație)</b>";
-  }
-};
-
-window.selectService = function(s) {
-  currentService = s;
-  document.getElementById('tab-taxi').classList.toggle('active', s === 'taxi');
-  document.getElementById('tab-curier').classList.toggle('active', s === 'curier');
-  document.getElementById('comment-group').style.display = (s === 'curier') ? 'block' : 'none';
-  if (markerA && markerB) calculateRoute();
-};
-
-function calculateRoute() {
-  const posA = markerA.getLatLng(), posB = markerB.getLatLng();
-  const seq = ++routeSeq;
-  document.getElementById('distance-display').innerText = "...";
-  document.getElementById('price-display').innerText = "...";
-  const url = h + 'router.project-osrm.' + 'org/route/v1/driving/' + posA.lng.toFixed(6) + ',' + posA.lat.toFixed(6) + ';' + posB.lng.toFixed(6) + ',' + posB.lat.toFixed(6) + '?overview=full&geometries=geojson';
-  fetch(url).then(r => r.json()).then(data => {
-    if (seq !== routeSeq) return;
-    if (data.code !== 'Ok' || !data.routes || !data.routes.length) throw new Error('fara ruta');
-    const route = data.routes[0];
-    const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-    if (routeLine) map.removeLayer(routeLine);
-    routeLine = L.polyline(coords, { color: '#111', weight: 5, opacity: .85 }).addTo(map);
-    map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
-    finishRoute(route.distance / 1000);
-  }).catch(() => {
-    if (seq !== routeSeq) return;
-    if (routeLine) map.removeLayer(routeLine);
-    routeLine = L.polyline([posA, posB], { color: '#111', weight: 4, dashArray: '8, 8' }).addTo(map);
-    finishRoute((posA.distanceTo(posB) / 1000) * 1.25);
-  });
-}
-
-function finishRoute(distKm) {
-  const total = Math.round(TARIFE[currentService].pornire + (distKm * TARIFE[currentService].perKm));
-  document.getElementById('distance-display').innerText = distKm.toFixed(1) + " km";
-  document.getElementById('price-display').innerText = total;
-}
-
-window.resetMap = function() {
-  if (markerA) map.removeLayer(markerA);
-  if (markerB) map.removeLayer(markerB);
-  if (routeLine) map.removeLayer(routeLine);
-  markerA = null; markerB = null; routeLine = null;
-  document.getElementById('pointA').value = "";
-  document.getElementById('pointB').value = "";
-  document.getElementById('distance-display').innerText = "0.0 km";
-  document.getElementById('price-display').innerText = "0";
-  document.getElementById('status-text').innerHTML = "👆 Apasă pe <b>Punct A</b> sau <b>Punct B</b> pentru a alege locația pe hartă";
-};
-
-window.submitOrder = async function() {
-  const pA = document.getElementById('pointA').value.trim();
-  const pB = document.getElementById('pointB').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  if (!pA || !pB || !markerA || !markerB) return alert("Selectează punctele A și B pe hartă!");
-  if (!phone) return alert("Introdu numărul de telefon!");
-  const btn = document.getElementById('submit-btn');
-  btn.disabled = true; btn.innerText = "Se trimite...";
-  try {
-    const docRef = await addDoc(collection(db, "comenzi"), {
-      serviciu: currentService,
-      punctA: pA,
-      punctB: pB,
-      telefon: phone,
-      detalii: document.getElementById('comment').value || "",
-      distanta: document.getElementById('distance-display').innerText,
-      pret: document.getElementById('price-display').innerText,
-      status: "noua",
-      soferInfo: "",
-      timestamp: Date.now()
-    });
-    currentOrderId = docRef.id;
-    document.getElementById('order-form').style.display = 'none';
-    document.getElementById('active-order-box').style.display = 'block';
-    onSnapshot(doc(db, "comenzi", currentOrderId), (snap) => {
-      const data = snap.data();
-      if (data && data.status === "acceptata") {
-        document.getElementById('order-status-title').innerText = "✅ Șoferul este pe drum!";
-        document.getElementById('order-status-desc').innerHTML = `<b>Mașină / Șofer:</b> ${data.soferInfo}<br>Pregătește ${data.pret} руб. (Cash)`;
-      } else if (data && data.status === "finalizata") {
-        alert("Cursă finalizată! Mulțumim.");
-        location.reload();
-      }
-    });
-  } catch (e) {
-    alert("Eroare: " + e.message);
-    btn.disabled = false; btn.innerText = "Comandă Acum";
-  }
-};
-
-window.cancelActiveOrder = async function() {
-  if (currentOrderId) {
-    await updateDoc(doc(db, "comenzi", currentOrderId), { status: "anulata" });
-    location.reload();
-  }
-};
-</script>
-<div id="picker-overlay">
-<div class="picker-box">
-<div class="picker-title" id="picker-title">Selectează Punctul A</div>
-<div id="picker-search-row">
-<input type="text" id="picker-search" placeholder="Caută adresă (ex: Bender, Tiraspol)..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchAddress()}">
-<button id="picker-search-btn" onclick="searchAddress()">🔍 Caută</button>
-</div>
-<div id="picker-map"></div>
-<div id="picker-status">Apasă pe hartă sau trage pinul, apoi confirmă.</div>
-<div class="picker-actions">
-<button id="picker-cancel" onclick="closePicker()">Anulează</button>
-<button id="picker-confirm" onclick="confirmPicker()">✅ Confirmă locația</button>
-</div>
-</div>
-</div>
-</body>
-</html>
+    <div id="klever-box">
+      <div style="font-weight:800;font-size:.88rem;color:#065F46;margin-bottom:8px;">🍀 Перевод на Клевер (Агропромбанк)</div>
