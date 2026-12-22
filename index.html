@@ -1,191 +1,58 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Такси и Курьер ПМР</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#141923">
+    setTimeout(() => { map.invalidateSize(); }, 300);
 
-  <script>
-    const leafletBase = ["https:", "", "unpkg.com", "leaflet@1.9.4", "dist", ""].join("/");
-    const lCss = document.createElement("link");
-    lCss.rel = "stylesheet";
-    lCss.href = leafletBase + "leaflet.css";
-    document.head.appendChild(lCss);
+    map.on('click', function(e) {
+      const lat = e.latlng.lat.toFixed(5);
+      const lng = e.latlng.lng.toFixed(5);
 
-    const lJs = document.createElement("script");
-    lJs.src = leafletBase + "leaflet.js";
-    lJs.onload = () => window.initAppMap && window.initAppMap();
-    document.head.appendChild(lJs);
+      if (!markerFrom) {
+        markerFrom = L.marker(e.latlng).addTo(map);
+        document.getElementById('fromInput').value = `Точка на карте (${lat}, ${lng})`;
+      } else if (!markerTo) {
+        markerTo = L.marker(e.latlng).addTo(map);
+        document.getElementById('toInput').value = `Точка на карте (${lat}, ${lng})`;
+        calculatePrice();
+      } else {
+        map.removeLayer(markerFrom);
+        map.removeLayer(markerTo);
+        markerFrom = L.marker(e.latlng).addTo(map);
+        markerTo = null;
+        document.getElementById('fromInput').value = `Точка на карте (${lat}, ${lng})`;
+        document.getElementById('toInput').value = '';
+        calculatePrice();
+      }
+    });
+
+    function setTariff(type) {
+      currentTariff = type;
+      document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
+      document.getElementById('tariffCourier').classList.toggle('active', type === 'courier');
+      calculatePrice();
+    }
+
+    function calculatePrice() {
+      const base = currentTariff === 'taxi' ? 16 : 20;
+      const perKm = currentTariff === 'taxi' ? 5 : 6;
+      let distKm = 0;
+
+      if (markerFrom && markerTo) {
+        const meters = markerFrom.getLatLng().distanceTo(markerTo.getLatLng());
+        distKm = (meters / 1000) * 1.25; // коэффициент с учетом дорог
+      }
+
+      const total = Math.round(base + distKm * perKm);
+      document.getElementById('totalPrice').innerText = total + ' Руб.';
+    }
+
+    function submitOrder() {
+      const from = document.getElementById('fromInput').value;
+      const to = document.getElementById('toInput').value;
+      const phone = document.getElementById('phoneInput').value;
+      if (!from || !phone) {
+        alert('Укажите адрес подачи и номер телефона!');
+        return;
+      }
+      alert('Заказ принят! Ищем ближайшую машину.');
+    }
   </script>
-
-  <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 0; background: #141923; color: #111; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-    .map-wrap { position: relative; flex: 1; width: 100%; min-height: 45%; background: #1a2230; }
-    #map { width: 100%; height: 100%; z-index: 1; }
-    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
-
-    .top-header { position: absolute; top: 14px; left: 16px; right: 16px; z-index: 1000; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-    .header-title { color: #fff; font-size: 1.2rem; font-weight: 700; text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
-    .city-pill { background: rgba(20, 25, 35, 0.9); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.4); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; pointer-events: auto; }
-
-    .gps-btn { position: absolute; bottom: 20px; right: 16px; z-index: 1000; width: 46px; height: 46px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.35); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-    .sheet { background: #fff; border-radius: 22px 22px 0 0; z-index: 1001; box-shadow: 0 -4px 20px rgba(0,0,0,0.25); padding-bottom: env(safe-area-inset-bottom, 12px); }
-    .sheet-handle { width: 38px; height: 4px; background: #dcdde1; border-radius: 4px; margin: 10px auto 6px; }
-    .sheet-scroll { padding: 4px 18px 14px; max-height: 55dvh; overflow-y: auto; }
-
-    .stop-block { background: #f8f9fa; border-radius: 14px; padding: 6px 12px; margin-bottom: 12px; border: 1px solid #eceef2; }
-    .stop-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-    .stop-row:first-child { border-bottom: 1px solid #e9ecef; }
-    .stop-badge { width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
-    .badge-1 { background: #2f3542; }
-    .badge-2 { background: #2ecc71; }
-    .stop-inputs { flex: 1; min-width: 0; }
-    .addr-input { width: 100%; border: none; background: transparent; outline: none; font-size: 15px; font-weight: 600; color: #111; }
-    .addr-sub { width: 100%; border: none; background: transparent; outline: none; font-size: 12px; color: #747d8c; margin-top: 2px; }
-    .clear-btn { background: none; border: none; color: #a4b0be; font-size: 18px; padding: 4px 8px; cursor: pointer; }
-
-    .phone-row { display: flex; align-items: center; gap: 10px; background: #f8f9fa; border: 1px solid #eceef2; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
-    .phone-input { flex: 1; border: none; background: transparent; outline: none; font-size: 15px; font-weight: 500; }
-
-    .tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .tariff-card { border: 2px solid #eceef2; border-radius: 14px; padding: 10px 12px; cursor: pointer; transition: 0.15s; background: #fff; }
-    .tariff-card.active { border-color: #2ecc71; background: #f3fdf7; }
-    .t-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
-    .t-price { font-size: 12px; color: #57606f; margin-top: 3px; }
-
-    .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 13px; }
-    .meta-label { color: #747d8c; font-size: 11px; }
-    .meta-val { font-weight: 700; font-size: 14px; color: #111; }
-    .pay-select { border: none; background: transparent; font-weight: 700; font-size: 14px; color: #111; outline: none; }
-
-    .order-btn { width: 100%; background: #2ecc71; color: #fff; border: none; border-radius: 14px; padding: 15px 18px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(46, 204, 113, 0.35); }
-    .order-btn:active { transform: scale(0.99); }
-    .price-pill { background: rgba(0, 0, 0, 0.15); padding: 4px 10px; border-radius: 10px; font-size: 15px; }
-
-    .status-box { display: none; background: #f3fdf7; border: 2px solid #2ecc71; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .status-title { font-weight: 700; font-size: 16px; color: #1e8449; margin-bottom: 6px; }
-    .status-info { font-size: 14px; color: #2f3542; line-height: 1.4; }
-    .cancel-order-btn { margin-top: 10px; width: 100%; background: #ff4757; color: #fff; border: none; border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer; }
-  </style>
-</head>
-<body>
-
-  <div class="map-wrap">
-    <div class="top-header">
-      <div class="header-title">Моя поездка</div>
-      <div class="city-pill">Весь ПМР</div>
-    </div>
-    <div id="map"></div>
-    <button class="gps-btn" onclick="locateUser()" title="Моё местоположение">📍</button>
-  </div>
-
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-scroll">
-
-      <div id="statusBox" class="status-box">
-        <div id="statusTitle" class="status-title">🔍 Поиск водителя...</div>
-        <div id="statusInfo" class="status-info">Ожидайте подтверждения заказа</div>
-        <button class="cancel-order-btn" onclick="cancelActiveOrder()">Отменить заказ</button>
-      </div>
-
-      <div id="orderForm">
-        <div class="stop-block">
-          <div class="stop-row">
-            <div class="stop-badge badge-1">1</div>
-            <div class="stop-inputs">
-              <input id="fromInput" class="addr-input" placeholder="Откуда забрать? (или нажмите на карту)" oninput="recalcPrice()">
-              <input id="fromComment" class="addr-sub" placeholder="Подъезд или комментарий к адресу...">
-            </div>
-            <button class="clear-btn" onclick="clearField('fromInput')">✕</button>
-          </div>
-          <div class="stop-row">
-            <div class="stop-badge badge-2">2</div>
-            <div class="stop-inputs">
-              <input id="toInput" class="addr-input" placeholder="Куда едем?" oninput="recalcPrice()">
-              <input id="toComment" class="addr-sub" placeholder="Подъезд или комментарий к адресу...">
-            </div>
-            <button class="clear-btn" onclick="clearField('toInput')">🗑</button>
-          </div>
-        </div>
-
-        <div class="phone-row">
-          <span>📞</span>
-          <input id="phoneInput" class="phone-input" type="tel" placeholder="Номер телефона (напр.: 0777...)">
-        </div>
-
-        <div class="tariffs">
-          <div id="t-taxi" class="tariff-card active" onclick="selectTariff('taxi')">
-            <div class="t-title">🚕 Такси</div>
-            <div class="t-price">16 ₽ + 5 ₽/км</div>
-          </div>
-          <div id="t-courier" class="tariff-card" onclick="selectTariff('courier')">
-            <div class="t-title">📦 Курьер</div>
-            <div class="t-price">20 ₽ + 6 ₽/км</div>
-          </div>
-        </div>
-
-        <div class="meta-row">
-          <div>
-            <div class="meta-label">Время подачи</div>
-            <div class="meta-val">Ближайшее</div>
-          </div>
-          <div style="text-align: right;">
-            <div class="meta-label">Способ оплаты</div>
-            <select id="payMethod" class="pay-select">
-              <option value="Наличные">💵 Наличные ▾</option>
-              <option value="Клевер (АПБ)">📱 Клевер (АПБ) ▾</option>
-            </select>
-          </div>
-        </div>
-
-        <button class="order-btn" onclick="submitOrder()">
-          <span id="btnLabel">Вызвать такси</span>
-          <span id="priceTag" class="price-pill">16 Руб.</span>
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <script type="module">
-        const fbHost = "www.gstatic" + ".com/firebasejs/10.12.2/";
-    const { initializeApp } = await import("https://" + fbHost + "firebase-app.js");
-    const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import("https://" + fbHost + "firebase-firestore.js");
-
-    // PUNE AICI DATELE TALE DIN FIREBASE (proiectul taxi-pnr sau taxi-pmr-75faf)
-    const firebaseConfig = {
-      apiKey: "INLOCUIESTE_CU_API_KEY",
-      authDomain: "https://firebaseapp.com",
-      projectId: "taxi-pnr",
-      storageBucket: "https://appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    let map, markerA, markerB;
-    let pointA = null, pointB = null;
-    let activeTariff = "taxi";
-    let currentPrice = 16;
-    let activeOrderId = localStorage.getItem("pmr_active_order");
-
-    window.initAppMap = function() {
-      if (map) return;
-      map = L.map("map", { zoomControl: false }).setView([46.8268, 29.4614], 14);
-            const osmUrl = "https://tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
-      L.tileLayer(osmUrl, {
-
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(map);
-
-      map.on("click", async (e) => {
-        const { lat, lng } = e.latlng;
+</body>
+</html>
