@@ -164,21 +164,37 @@ const pmrPlaces = [
   { name: "Тирасполь, ул. Карла Либкнехта", lat: 46.8410, lng: 29.6150 },
   { name: "Тирасполь, ул. Юности", lat: 46.8390, lng: 29.6550 }
 ];
-
+  
 window.locateUser = (forceCenter = false) => {
-  if (!navigator.geolocation) return;
+  const inpA = document.getElementById('pickup');
+  if (!navigator.geolocation) {
+    if (forceCenter) alert("Браузер не поддерживает геолокацию.");
+    return;
+  }
+  if (forceCenter || !inpA.value) inpA.placeholder = "Определяем ваше местоположение...";
+
   navigator.geolocation.getCurrentPosition(async (pos) => {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
     if (userDot) map.removeLayer(userDot);
-    userDot = L.circleMarker([lat, lng], { radius: 8, fillColor: "#34d186", color: "#fff", weight: 2.5, fillOpacity: 1 }).addTo(map);
+    userDot = L.circleMarker([lat, lng], {
+      radius: 9, fillColor: "#34d186", color: "#fff", weight: 2.5, fillOpacity: 1
+    }).addTo(map).bindPopup("Вы здесь");
+
     if (!pointA || forceCenter) {
       setPoint('A', { lat, lng }, false);
-      map.setView([lat, lng], 15);
+      map.setView([lat, lng], 16);
+      inpA.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
       await reverseGeocode(lat, lng, 'pickup');
     }
-  }, () => { if (forceCenter) alert("Включите GPS в настройках телефона."); }, { enableHighAccuracy: true, timeout: 10000 });
+  }, () => {
+    inpA.placeholder = "Откуда забрать?";
+    if (forceCenter) alert("Включите GPS на телефоне и разрешите доступ к геолокации в настройках браузера.");
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
 };
 
+document.getElementById('pickup').addEventListener('focus', () => {
+  if (!pointA && !document.getElementById('pickup').value) locateUser(true);
+});
 function setPoint(which, latlng, shouldGeocode = true) {
   if (which === 'A') {
     pointA = latlng;
