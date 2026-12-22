@@ -48,8 +48,10 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://gstatic.com";
+   const fbBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+const { initializeApp } = await import(fbBase + "firebase-app.js");
+const { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } = await import(fbBase + "firebase-firestore.js");
+
 
 const app = initializeApp({
   apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
