@@ -16,7 +16,7 @@ document.write(`<link rel="stylesheet" href="${l}.css"><script src="${l}.js"><\/
 body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .map-wrap{position:relative;flex:1;width:100%;min-height:220px;background:#141923}
 #map{width:100%;height:100%;z-index:1}
-  .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
+.leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
   
 .top-header{position:absolute;top:14px;left:16px;right:16px;z-index:1000;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .header-title{color:#fff;font-size:1.25rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.75)}
@@ -26,8 +26,7 @@ body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direc
 .pin-num span{transform:rotate(45deg)}
 .pin-1{background:#2f3542}
 .pin-2{background:#34d186}
-.sheet{background:#fff;border-radius:20px 20px 0 0;margin-top:-16px;z-index:1001;box-shadow:0 -6px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;max-height:68vh max-height:60dvh;overflow-y:auto;padding-bottom:24px;
- }
+.sheet{background:#fff;border-radius:20px 20px 0 0;margin-top:-16px;z-index:1001;box-shadow:0 -6px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;max-height:60dvh;overflow-y:auto;padding-bottom:24px}
 .sheet-handle{width:36px;height:4px;background:#dfe4ea;border-radius:4px;margin:10px auto 6px}
 .sheet-scroll{padding:4px 18px 12px;overflow-y:auto;flex:1}
 .stop-block{position:relative;padding:8px 0;border-bottom:1px solid #f1f2f6}
@@ -56,9 +55,16 @@ body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direc
 .bottom-bar{padding:12px 18px 18px;background:#fff;border-top:1px solid #f1f2f6}
 .bolt-btn{width:100%;height:54px;border:none;border-radius:14px;background:#34d186;color:#fff;font-size:1.05rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 20px;cursor:pointer;box-shadow:0 6px 18px rgba(52,209,134,.35)}
 .price-pill{background:rgba(0,0,0,.14);color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:1.02rem}
-.active-card{padding:18px;text-align:center}
-.active-title{font-size:1.15rem;font-weight:800;color:#1e272e;margin-bottom:6px}
-.active-sub{font-size:.92rem;color:#57606f;margin-bottom:14px}
+
+/* Карточка назначенного автомобиля */
+.active-card{padding:16px 18px;text-align:center}
+.active-title{font-size:1.18rem;font-weight:800;color:#1e272e;margin-bottom:6px}
+.active-sub{font-size:.9rem;color:#57606f;margin-bottom:14px}
+.car-assigned-box{background:#f0fdf4;border:1.5px solid #34d186;border-radius:16px;padding:14px;margin-bottom:14px;text-align:left}
+.car-top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.car-model-text{font-size:1.05rem;font-weight:800;color:#1e272e}
+.car-plate{background:#fff;border:2px solid #1e272e;color:#1e272e;padding:4px 10px;border-radius:8px;font-weight:800;font-size:.95rem;letter-spacing:.5px;white-space:nowrap}
+.car-eta-row{font-size:.95rem;font-weight:700;color:#16a34a;display:flex;align-items:center;gap:6px}
 .cancel-btn{width:100%;padding:13px;border-radius:12px;border:none;background:#ff4757;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
 </style>
 </head>
@@ -98,7 +104,7 @@ body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direc
       <div class="tariff-card active" id="srv-taxi" onclick="setService('Taxi')"><div class="t-top">🚕 Такси</div><div class="t-sub">16 ₽ + 5 ₽/км</div></div>
       <div class="tariff-card" id="srv-curier" onclick="setService('Curier')"><div class="t-top">📦 Курьер</div><div class="t-sub">20 ₽ + 6 ₽/км</div></div>
     </div>
-        <div class="meta-grid">
+    <div class="meta-grid">
       <div class="meta-box"><div class="meta-label">Время подачи</div><div class="meta-val">Ближайшее</div></div>
       <div class="meta-box" onclick="togglePayment()"><div class="meta-label">Способ оплаты</div><div class="meta-val" id="pay-label">💵 Наличные ▾</div></div>
     </div>
@@ -117,6 +123,16 @@ body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direc
   <div class="active-card" id="active-status" style="display:none">
     <div class="active-title" id="status-title">⏳ Ищем водителя...</div>
     <div class="active-sub" id="status-desc">Заказ передан в диспетчерскую ПМР</div>
+
+    <!-- Карточка с данными машины и временем подачи -->
+    <div class="car-assigned-box" id="car-details" style="display:none">
+      <div class="car-top-row">
+        <div class="car-model-text" id="ui-car-model">—</div>
+        <div class="car-plate" id="ui-car-number">—</div>
+      </div>
+      <div class="car-eta-row" id="ui-car-eta">⏱ Подача через — мин.</div>
+    </div>
+
     <button class="cancel-btn" onclick="cancelOrder()">Отменить поездку</button>
   </div>
 </div>
@@ -126,250 +142,3 @@ const fb = p + "www.gstatic." + "com/firebasejs/10.8.0/";
 const darkTiles = p + "{s}.tile.openstreetmap." + "org/{z}/{x}/{y}.png";
 
 const nomBase = p + "nominatim.openstreetmap." + "org/";
-const osrmBase = p + "router.project-osrm." + "org/route/v1/driving/";
-
-const { initializeApp } = await import(fb + "firebase-app.js");
-const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import(fb + "firebase-firestore.js");
-
-const app = initializeApp({
-  apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-  authDomain: "taxi-pnr.firebaseapp." + "com",
-  projectId: "taxi-pnr",
-  storageBucket: "taxi-pnr.firebasestorage." + "app",
-  messagingSenderId: "965343805815",
-  appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-});
-const db = getFirestore(app);
-
-const map = L.map('map', { zoomControl: false }).setView([46.8315, 29.4711], 14);
-L.tileLayer(darkTiles, { maxZoom: 19 }).addTo(map);
-setTimeout(() => map.invalidateSize(), 300);
-
-const icon1 = L.divIcon({ className: '', html: '<div class="pin-num pin-1"><span>1</span></div>', iconSize: new Array(28, 28), iconAnchor: new Array(14, 28) });
-const icon2 = L.divIcon({ className: '', html: '<div class="pin-num pin-2"><span>2</span></div>', iconSize: new Array(28, 28), iconAnchor: new Array(14, 28) });
- let pointA = null, pointB = null, markerA = null, markerB = null, routeLine = null, userDot = null;
- 
-let service = 'Taxi', payment = 'Numerar', currentDistKm = 0, currentPrice = 16;
-let activeOrderId = localStorage.getItem('activeOrderId') || null;
-document.getElementById('phone').value = localStorage.getItem('clientPhone') || '';
-
-const pmrPlaces = [
-  { name: "Бендеры (Центр)", lat: 46.8265, lng: 29.4775 },
-  { name: "Тирасполь (Центр)", lat: 46.8365, lng: 29.6120 },
-  { name: "Рыбница (Центр)", lat: 47.7680, lng: 29.0100 },
-  { name: "Дубоссары (Центр)", lat: 47.2650, lng: 29.1550 },
-  { name: "Слободзея (Центр)", lat: 46.7290, lng: 29.7040 },
-  { name: "Григориополь (Центр)", lat: 47.1500, lng: 29.2960 },
-  { name: "Каменка (Центр)", lat: 48.0320, lng: 28.6980 },
-  { name: "Днестровск (Центр)", lat: 46.6180, lng: 29.9130 },
-  { name: "с. Парканы", lat: 46.8385, lng: 29.5180 },
-  { name: "с. Суклея", lat: 46.8150, lng: 29.6650 },
-  { name: "с. Терновка", lat: 46.8210, lng: 29.5550 },
-  { name: "с. Кицканы", lat: 46.7840, lng: 29.6140 },
-  { name: "Бендеры, ул. Кирова", lat: 46.8268, lng: 29.4785 },
-  { name: "Бендеры, ул. Ленина", lat: 46.8252, lng: 29.4760 },
-  { name: "Бендеры, ул. Суворова", lat: 46.8240, lng: 29.4810 },
-  { name: "Бендеры, ул. Кишинёвская", lat: 46.8390, lng: 29.4610 },
-  { name: "Бендеры, ул. Мацнева", lat: 46.8435, lng: 29.4545 },
-  { name: "Бендеры, ул. Ермакова (БАМ)", lat: 46.8420, lng: 29.4550 },
-  { name: "Тирасполь, ул. 25 Октября", lat: 46.8365, lng: 29.6120 },
-  { name: "Тирасполь, ул. Карла Либкнехта", lat: 46.8410, lng: 29.6150 },
-  { name: "Тирасполь, ул. Юности", lat: 46.8390, lng: 29.6550 }
-];
-  
-window.locateUser = (forceCenter = false) => {
-  const inpA = document.getElementById('pickup');
-  if (!navigator.geolocation) {
-    if (forceCenter) alert("Браузер не поддерживает геолокацию.");
-    return;
-  }
-  if (forceCenter || !inpA.value) inpA.placeholder = "Определяем ваше местоположение...";
-
-  navigator.geolocation.getCurrentPosition(async (pos) => {
-    const lat = pos.coords.latitude, lng = pos.coords.longitude;
-    if (userDot) map.removeLayer(userDot);
-    userDot = L.circleMarker([lat, lng], {
-      radius: 9, fillColor: "#34d186", color: "#fff", weight: 2.5, fillOpacity: 1
-    }).addTo(map).bindPopup("Вы здесь");
-
-    if (!pointA || forceCenter) {
-      setPoint('A', { lat, lng }, false);
-      map.setView([lat, lng], 16);
-      inpA.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      await reverseGeocode(lat, lng, 'pickup');
-    }
-  }, () => {
-    inpA.placeholder = "Откуда забрать?";
-    if (forceCenter) alert("Включите GPS на телефоне и разрешите доступ к геолокации в настройках браузера.");
-  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
-};
-
-document.getElementById('pickup').addEventListener('focus', () => {
-  if (!pointA && !document.getElementById('pickup').value) locateUser(true);
-});
-function setPoint(which, latlng, shouldGeocode = true) {
-  if (which === 'A') {
-    pointA = latlng;
-    if (markerA) map.removeLayer(markerA);
-    markerA = L.marker(pointA, { icon: icon1 }).addTo(map);
-    if (shouldGeocode) reverseGeocode(latlng.lat, latlng.lng, 'pickup');
-  } else {
-    pointB = latlng;
-    if (markerB) map.removeLayer(markerB);
-    markerB = L.marker(pointB, { icon: icon2 }).addTo(map);
-    if (shouldGeocode) reverseGeocode(latlng.lat, latlng.lng, 'dest');
-  }
-  buildRoadRoute();
-}
-
-window.clearStop = (which) => {
-  if (which === 'A') { pointA = null; if (markerA) map.removeLayer(markerA); document.getElementById('pickup').value = ''; }
-  else { pointB = null; if (markerB) map.removeLayer(markerB); document.getElementById('dest').value = ''; }
-  if (routeLine) map.removeLayer(routeLine);
-  currentDistKm = 0;
-  document.getElementById('dist-badge').innerText = 'Весь ПМР';
-  updatePriceDisplay();
-};
-
-async function buildRoadRoute() {
-  if (!pointA || !pointB) return;
-  if (routeLine) map.removeLayer(routeLine);
-  try {
-    const res = await fetch(`${osrmBase}${pointA.lng},${pointA.lat};${pointB.lng},${pointB.lat}?overview=full&geometries=geojson`);
-    const data = await res.json();
-    if (data.routes && data.routes.length > 0) {
-      const route = data.routes[0];
-      routeLine = L.polyline(route.geometry.coordinates.map(c => [c[1], c[0]]), { color: '#34d186', weight: 5 }).addTo(map);
-      map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
-      currentDistKm = Math.max(0.5, route.distance / 1000);
-      document.getElementById('dist-badge').innerText = `${currentDistKm.toFixed(1)} км`;
-      updatePriceDisplay();
-      return;
-    }
-  } catch (e) {}
-  routeLine = L.polyline([pointA, pointB], { color: '#34d186', weight: 5 }).addTo(map);
-  const R = 6371, dLat = (pointB.lat - pointA.lat) * Math.PI / 180, dLon = (pointB.lng - pointA.lng) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(pointA.lat*Math.PI/180)*Math.cos(pointB.lat*Math.PI/180)*Math.sin(dLon/2)**2;
-  currentDistKm = Math.max(0.5, R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.25);
-  document.getElementById('dist-badge').innerText = `${currentDistKm.toFixed(1)} км`;
-  updatePriceDisplay();
-}
-
-function updatePriceDisplay() {
-  const base = service === 'Taxi' ? 16 : 20, perKm = service === 'Taxi' ? 5 : 6;
-  currentPrice = currentDistKm > 0 ? Math.round(base + currentDistKm * perKm) : base;
-  document.getElementById('price-text').innerText = `${currentPrice} Руб.`;
-  document.getElementById('btn-label').innerText = service === 'Taxi' ? 'Вызвать такси' : 'Вызвать курьера';
-}
-
-async function reverseGeocode(lat, lng, inputId) {
-  try {
-    const res = await fetch(`${nomBase}reverse?format=json&accept-language=ru&lat=${lat}&lon=${lng}`);
-    const data = await res.json();
-    if (data && data.address) {
-      const road = data.address.road || data.address.suburb || '';
-      const house = data.address.house_number ? ', ' + data.address.house_number : '';
-      const city = data.address.city || data.address.town || data.address.village || '';
-      document.getElementById(inputId).value = `${road ? road + house : city}${city && road ? ' (' + city + ')' : ''}`;
-    }
-  } catch (e) { document.getElementById(inputId).value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
-}
-
-function setupAutocomplete(inputId, sugBoxId, pointKey) {
-  const input = document.getElementById(inputId), box = document.getElementById(sugBoxId);
-  let timer;
-  input.addEventListener('input', () => {
-    const q = input.value.trim();
-    clearTimeout(timer);
-    if (q.length < 2) { box.style.display = 'none'; return; }
-    const localMatches = pmrPlaces.filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
-    renderSuggestions(localMatches, box, input, pointKey);
-    timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`${nomBase}search?format=json&addressdetails=1&accept-language=ru&limit=8&viewbox=28.4,48.2,30.1,46.4&bounded=1&q=${encodeURIComponent(q)}`);
-        const apiData = await res.json();
-        const apiMatches = apiData.map(item => {
-          const a = item.address || {};
-          const city = a.city || a.town || a.village || '';
-          const road = a.road || a.pedestrian || a.suburb || '';
-          const house = a.house_number ? ', ' + a.house_number : '';
-          return { name: city && road ? `${city}, ${road}${house}` : (road ? `${road}${house}` : item.display_name.split(',').slice(0, 3).join(',')), lat: parseFloat(item.lat), lng: parseFloat(item.lon) };
-        });
-        const combined = [...localMatches];
-        apiMatches.forEach(am => { if (am.name && !combined.some(c => c.name === am.name)) combined.push(am); });
-        renderSuggestions(combined.slice(0, 8), box, input, pointKey);
-      } catch (e) {}
-    }, 300);
-  });
-}
-
-function renderSuggestions(items, box, input, pointKey) {
-  if (!items.length) { box.style.display = 'none'; return; }
-  box.innerHTML = '';
-  items.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'sug-item';
-    div.innerText = '📍 ' + item.name;
-    div.onclick = () => { input.value = item.name; box.style.display = 'none'; setPoint(pointKey, { lat: item.lat, lng: item.lng }, false); map.setView([item.lat, item.lng], 15); };
-    box.appendChild(div);
-  });
-  box.style.display = 'block';
-}
-
-setupAutocomplete('pickup', 'sug-pickup', 'A');
-setupAutocomplete('dest', 'sug-dest', 'B');
-map.on('click', (e) => { if (!pointA) setPoint('A', e.latlng, true); else setPoint('B', e.latlng, true); });
-
-window.setService = (s) => { service = s; document.getElementById('srv-taxi').classList.toggle('active', s === 'Taxi'); document.getElementById('srv-curier').classList.toggle('active', s === 'Curier'); updatePriceDisplay(); };
-window.togglePayment = () => {
-  payment = payment === 'Numerar' ? 'Card' : 'Numerar';
-  document.getElementById('pay-label').innerText = payment === 'Numerar' ? '💵 Наличные ▾' : '📱 Клевер / АПБ ▾';
-  document.getElementById('card-box').style.display = payment === 'Card' ? 'block' : 'none';
-};
-
-window.copyCard = () => {
-  const num = document.getElementById('my-card-num').innerText;
-  navigator.clipboard.writeText(num);
-  alert('Скопировано: ' + num);
-};
-
-
-window.sendOrder = async () => {
-  const punctA = document.getElementById('pickup').value.trim(), punctB = document.getElementById('dest').value.trim(), telefon = document.getElementById('phone').value.trim();
-  const cA = document.getElementById('commentA').value.trim(), cB = document.getElementById('commentB').value.trim();
-  if (!punctA || !punctB) return alert('Укажите адрес отправления (1) и назначения (2)!');
-  if (!telefon) return alert('Введите ваш номер телефона!');
-  localStorage.setItem('clientPhone', telefon);
-  const btn = document.getElementById('submit-btn'); btn.disabled = true; document.getElementById('btn-label').innerText = 'Отправка...';
-  try {
-    const docRef = await addDoc(collection(db, "comenzi"), {
-      serviciu: service, punctA, punctB, telefon,
-      detalii: [cA ? `Откуда: ${cA}` : '', cB ? `Куда: ${cB}` : ''].filter(Boolean).join(' | '),
-      plata: payment, pret: currentPrice, distanta: `${currentDistKm > 0 ? currentDistKm.toFixed(1) : '2.0'} км`,
-      status: "noua", soferInfo: "", createdAt: serverTimestamp()
-    });
-    activeOrderId = docRef.id; localStorage.setItem('activeOrderId', activeOrderId); listenToOrder(activeOrderId);
-  } catch (err) { alert('Ошибка: ' + err.message); } finally { btn.disabled = false; updatePriceDisplay(); }
-};
-
-function listenToOrder(orderId) {
-  document.getElementById('order-form').style.display = 'none';
-  document.getElementById('bottom-action').style.display = 'none';
-  document.getElementById('active-status').style.display = 'block';
-  onSnapshot(doc(db, "comenzi", orderId), (snap) => {
-    if (!snap.exists()) return resetUI();
-    const d = snap.data(), t = document.getElementById('status-title'), s = document.getElementById('status-desc');
-    if (d.status === 'noua') { t.innerText = '⏳ Ищем водителя...'; s.innerText = `${d.punctA} → ${d.punctB} • ${d.pret} Руб.`; }
-    else if (d.status === 'acceptata') { t.innerText = '✅ Водитель уже едет!'; t.style.color = '#16a34a'; s.innerText = `Автомобиль: ${d.soferInfo}`; }
-    else resetUI();
-  });
-}
-
-window.cancelOrder = async () => { if (activeOrderId) { await updateDoc(doc(db, "comenzi", activeOrderId), { status: "anulata" }); resetUI(); } };
-function resetUI() { localStorage.removeItem('activeOrderId'); activeOrderId = null; document.getElementById('order-form').style.display = 'block'; document.getElementById('bottom-action').style.display = 'block'; document.getElementById('active-status').style.display = 'none'; }
-
-locateUser(false);
-if (activeOrderId) listenToOrder(activeOrderId);
-</script>
-</body>
-</html>
