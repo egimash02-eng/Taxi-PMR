@@ -13,6 +13,14 @@
     .header h1 { font-size: 18px; font-weight: 700; }
     .status-badge { background: #065f46; color: #34d399; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #059669; }
     .status-badge.offline { background: #7f1d1d; color: #fca5a5; border-color: #dc2626; }
+    
+    /* Блок данных автомобиля */
+    .car-panel { background: #1f2937; margin: 14px 16px 0; padding: 14px; border-radius: 16px; border: 1px solid #374151; }
+    .car-panel-title { font-size: 13px; color: #9ca3af; margin-bottom: 8px; font-weight: 600; }
+    .car-inputs { display: flex; gap: 8px; }
+    .car-inputs input { width: 100%; background: #111827; border: 1px solid #374151; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    .car-inputs input:focus { border-color: #10b981; }
+
     .container { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
     .empty-state { text-align: center; padding: 50px 20px; color: #9ca3af; background: #1f2937; border-radius: 16px; }
     .order-card { background: #1f2937; border-radius: 16px; padding: 16px; border: 1px solid #374151; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
@@ -27,9 +35,16 @@
     .addr-text { font-size: 15px; font-weight: 600; line-height: 1.3; }
     .comment-text { font-size: 13px; color: #fbbf24; margin-top: 6px; background: #111827; padding: 6px 10px; border-radius: 8px; }
     .meta-row { display: flex; justify-content: space-between; font-size: 13px; color: #9ca3af; margin: 12px 0; background: #111827; padding: 8px 12px; border-radius: 10px; }
+    
+    /* Выбор времени подачи */
+    .eta-box { margin-bottom: 8px; }
+    .eta-label { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+    .eta-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .btn-eta { background: #10b981; color: #064e3b; border: none; padding: 11px 4px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-eta:active { transform: scale(0.97); }
+
     .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block; }
-    .btn-accept { background: #10b981; color: #064e3b; }
     .btn-nav { background: #f59e0b; color: #111827; }
     .btn-call { background: #3b82f6; color: #ffffff; }
     .btn-done { background: #374151; color: #f9fafb; }
@@ -43,28 +58,43 @@
     <button id="statusBtn" class="status-badge">● На линии</button>
   </div>
 
+  <!-- Поля автомобиля водителя (сохраняются автоматически) -->
+  <div class="car-panel">
+    <div class="car-panel-title">Ваш автомобиль (увидит клиент):</div>
+    <div class="car-inputs">
+      <input type="text" id="carModel" placeholder="Модель (напр. Белый Prius)">
+      <input type="text" id="carNumber" placeholder="Номер (напр. Т 123 АВ)">
+    </div>
+  </div>
+
   <div class="container" id="ordersList">
     <div class="empty-state">Подключение к заказам...</div>
   </div>
 
   <script type="module">
-   const fbBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
-const { initializeApp } = await import(fbBase + "firebase-app.js");
-const { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } = await import(fbBase + "firebase-firestore.js");
+    const fbBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+    const { initializeApp } = await import(fbBase + "firebase-app.js");
+    const { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } = await import(fbBase + "firebase-firestore.js");
 
+    const app = initializeApp({
+      apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
+      authDomain: "taxi-pnr.firebaseapp." + "com",
+      projectId: "taxi-pnr",
+      storageBucket: "taxi-pnr.firebasestorage." + "app",
+      messagingSenderId: "965343805815",
+      appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
+    });
 
-const app = initializeApp({
-  apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-  authDomain: "taxi-pnr.firebaseapp." + "com",
-  projectId: "taxi-pnr",
-  storageBucket: "taxi-pnr.firebasestorage." + "app",
-  messagingSenderId: "965343805815",
-  appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-});
-
-
-    
     const db = getFirestore(app);
+
+    // Загрузка и автосохранение данных авто из памяти телефона
+    const carModelInput = document.getElementById('carModel');
+    const carNumberInput = document.getElementById('carNumber');
+    carModelInput.value = localStorage.getItem('taxi_car_model') || '';
+    carNumberInput.value = localStorage.getItem('taxi_car_number') || '';
+
+    carModelInput.oninput = () => localStorage.setItem('taxi_car_model', carModelInput.value.trim());
+    carNumberInput.oninput = () => localStorage.setItem('taxi_car_number', carNumberInput.value.trim());
 
     let isOnline = true;
     let knownIds = new Set();
@@ -89,10 +119,23 @@ const app = initializeApp({
       btn.classList.toggle('offline', !isOnline);
     };
 
-    window.acceptOrder = async (id) => {
+    // Принятие заказа с передачей авто и времени подачи
+    window.acceptOrder = async (id, minutes) => {
+      const model = carModelInput.value.trim();
+      const number = carNumberInput.value.trim();
+
+      if (!model || !number) {
+        alert('Сначала укажите модель и номер вашей машины вверху экрана!');
+        carModelInput.focus();
+        return;
+      }
+
       await updateDoc(doc(db, "comenzi", id), {
         status: "acceptata",
-        soferInfo: "Автомобиль выехал"
+        carModel: model,
+        carNumber: number,
+        eta: minutes,
+        soferInfo: `${model} (${number}) • Будет через ${minutes} мин.`
       });
     };
 
@@ -102,11 +145,8 @@ const app = initializeApp({
     };
 
     window.openNav = (addr) => {
-  window.open('https://yandex.ru/maps/?text=' + encodeURIComponent(addr), '_blank');
-};
-
-
-    
+      window.open('https://yandex.ru/maps/?text=' + encodeURIComponent(addr), '_blank');
+    };
 
     onSnapshot(collection(db, "comenzi"), (snapshot) => {
       const list = document.getElementById('ordersList');
@@ -154,26 +194,15 @@ const app = initializeApp({
             ${o.detalii ? `<div class="comment-text">💬 ${o.detalii}</div>` : ''}
             <div class="meta-row">
               <span>📞 ${o.telefon || 'Без номера'}</span>
-              <span>${isAccepted ? '🟢 В работе' : '🟡 Новый заказ'}</span>
+              <span>${isAccepted ? `🟢 Подача: ${o.eta || '?'} мин` : '🟡 Новый заказ'}</span>
             </div>
             <div class="actions">
               ${!isAccepted ? `
-                <button class="btn btn-accept" onclick="acceptOrder('${o.id}')">✅ Принять заказ</button>
-              ` : `
-                <div class="row-2">
-                  <button class="btn btn-nav" onclick="openNav('${(o.punctA || '').replace(/'/g, "\\'")}')">🧭 К клиенту (А)</button>
-                  <button class="btn btn-nav" onclick="openNav('${(o.punctB || '').replace(/'/g, "\\'")}')">🏁 В точку (Б)</button>
-                </div>
-                ${o.telefon ? `<a class="btn btn-call" href="tel:${o.telefon}">📞 Позвонить клиенту</a>` : ''}
-                <button class="btn btn-done" onclick="completeOrder('${o.id}')">✔ Завершить поездку</button>
-              `}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }, (err) => {
-      document.getElementById('ordersList').innerHTML = `<div class="empty-state">Ошибка Firestore: ${err.message}</div>`;
-    });
-  </script>
-</body>
-</html>
+                <div class="eta-box">
+                  <div class="eta-label">Принять заказ и указать время подачи:</div>
+                  <div class="eta-buttons">
+                    <button class="btn-eta" onclick="acceptOrder('${o.id}', 3)">✅ 3 мин</button>
+                    <button class="btn-eta" onclick="acceptOrder('${o.id}', 5)">✅ 5 мин</button>
+                    <button class="btn-eta" onclick="acceptOrder('${o.id}', 7)">✅ 7 мин</button>
+                    <button class="btn-eta" onclick="acceptOrder('${o.id}', 10)">✅ 10 мин</button>
+                  </div>
