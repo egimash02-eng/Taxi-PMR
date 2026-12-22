@@ -133,10 +133,10 @@ const map = L.map('map', { zoomControl: false }).setView([46.8315, 29.4711], 14)
 L.tileLayer(darkTiles, { maxZoom: 19 }).addTo(map);
 setTimeout(() => map.invalidateSize(), 300);
 
-const icon1 = L.divIcon({ className: '', html: '<div class="pin-num pin-1"><span>1</span></div>', iconSize:, iconAnchor: [14, 28] });
-const icon2 = L.divIcon({ className: '', html: '<div class="pin-num pin-2"><span>2</span></div>', iconSize:, iconAnchor: [14, 28] });
-
-let pointA = null, pointB = null, markerA = null, markerB = null, routeLine = null, userDot = null;
+const icon1 = L.divIcon({ className: '', html: '<div class="pin-num pin-1"><span>1</span></div>', iconSize: new Array(28, 28), iconAnchor: new Array(14, 28) });
+const icon2 = L.divIcon({ className: '', html: '<div class="pin-num pin-2"><span>2</span></div>', iconSize: new Array(28, 28), iconAnchor: new Array(14, 28) });
+ let pointA = null, pointB = null, markerA = null, markerB = null, routeLine = null, userDot = null;
+ 
 let service = 'Taxi', payment = 'Numerar', currentDistKm = 0, currentPrice = 16;
 let activeOrderId = localStorage.getItem('activeOrderId') || null;
 document.getElementById('phone').value = localStorage.getItem('clientPhone') || '';
