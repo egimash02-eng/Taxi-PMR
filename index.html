@@ -130,7 +130,8 @@
     function initMap() {
       map = L.map('map', { zoomControl: false }).setView([46.835, 29.55], 12);
 
-      const tileUrl = proto + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+      const tileUrl = 'https://a.basemaps.' + 'cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+
       L.tileLayer(tileUrl, {
         maxZoom: 19,
         attribution: 'OpenStreetMap'
