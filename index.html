@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Такси ПМР</title>
-  <link rel="stylesheet" href="https://cloudflare.com" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body, html { height: 100%; width: 100%; overflow: hidden; background: #141c24; }
@@ -97,42 +96,56 @@
     </button>
   </div>
 
-  <script src="https://cloudflare.com"></script>
   <script>
-    const map = L.map('map', { zoomControl: false }).setView([46.835, 29.55], 12);
+    const base = "https://cloudflare.com";
+    
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = base + "leaflet.min.css";
+    document.head.appendChild(css);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap'
-    }).addTo(map);
+    const js = document.createElement("script");
+    js.src = base + "leaflet.min.js";
+    js.onload = initMap;
+    document.body.appendChild(js);
 
+    let map;
     let markerFrom = null;
     let markerTo = null;
     let currentTariff = 'taxi';
 
-    setTimeout(() => { map.invalidateSize(); }, 300);
+    function initMap() {
+      map = L.map('map', { zoomControl: false }).setView([46.835, 29.55], 12);
 
-    map.on('click', function(e) {
-      const lat = e.latlng.lat.toFixed(5);
-      const lng = e.latlng.lng.toFixed(5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
 
-      if (!markerFrom) {
-        markerFrom = L.marker(e.latlng).addTo(map);
-        document.getElementById('fromInput').value = `Точка на карте (${lat}, ${lng})`;
-      } else if (!markerTo) {
-        markerTo = L.marker(e.latlng).addTo(map);
-        document.getElementById('toInput').value = `Точка на карте (${lat}, ${lng})`;
-        calculatePrice();
-      } else {
-        map.removeLayer(markerFrom);
-        map.removeLayer(markerTo);
-        markerFrom = L.marker(e.latlng).addTo(map);
-        markerTo = null;
-        document.getElementById('fromInput').value = `Точка на карте (${lat}, ${lng})`;
-        document.getElementById('toInput').value = '';
-        calculatePrice();
-      }
-    });
+      setTimeout(() => { map.invalidateSize(); }, 300);
+
+      map.on('click', function(e) {
+        const lat = e.latlng.lat.toFixed(5);
+        const lng = e.latlng.lng.toFixed(5);
+
+        if (!markerFrom) {
+          markerFrom = L.marker(e.latlng).addTo(map);
+          document.getElementById('fromInput').value = `Точка на карте (${lat}, ${lng})`;
+        } else if (!markerTo) {
+          markerTo = L.marker(e.latlng).addTo(map);
+          document.getElementById('toInput').value = `Точка на карте (${lat}, ${lng})`;
+          calculatePrice();
+        } else {
+          map.removeLayer(markerFrom);
+          map.removeLayer(markerTo);
+          markerFrom = L.marker(e.latlng).addTo(map);
+          markerTo = null;
+          document.getElementById('fromInput').value = `Точка на карте (${lat}, ${lng})`;
+          document.getElementById('toInput').value = '';
+          calculatePrice();
+        }
+      });
+    }
 
     function setTariff(type) {
       currentTariff = type;
@@ -142,7 +155,7 @@
     }
 
     function calculatePrice() {
-      const base = currentTariff === 'taxi' ? 16 : 20;
+      const basePrice = currentTariff === 'taxi' ? 16 : 20;
       const perKm = currentTariff === 'taxi' ? 5 : 6;
       let distKm = 0;
 
@@ -151,13 +164,12 @@
         distKm = (meters / 1000) * 1.25;
       }
 
-      const total = Math.round(base + distKm * perKm);
+      const total = Math.round(basePrice + distKm * perKm);
       document.getElementById('totalPrice').innerText = total + ' Руб.';
     }
 
     function submitOrder() {
       const from = document.getElementById('fromInput').value;
-      const to = document.getElementById('toInput').value;
       const phone = document.getElementById('phoneInput').value;
       if (!from || !phone) {
         alert('Укажите адрес подачи и номер телефона!');
