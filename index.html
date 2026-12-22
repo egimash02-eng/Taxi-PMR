@@ -154,8 +154,9 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } from "https://gstatic.com";
+        const fbHost = "www.gstatic" + ".com/firebasejs/10.12.2/";
+    const { initializeApp } = await import("https://" + fbHost + "firebase-app.js");
+    const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import("https://" + fbHost + "firebase-firestore.js");
 
     // PUNE AICI DATELE TALE DIN FIREBASE (proiectul taxi-pnr sau taxi-pmr-75faf)
     const firebaseConfig = {
@@ -179,7 +180,9 @@
     window.initAppMap = function() {
       if (map) return;
       map = L.map("map", { zoomControl: false }).setView([46.8268, 29.4614], 14);
-      L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", {
+            const osmUrl = "https://tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
+      L.tileLayer(osmUrl, {
+
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap"
       }).addTo(map);
