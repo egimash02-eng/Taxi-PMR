@@ -5,150 +5,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Такси и Курьер ПМР</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/client-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/client-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/client-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#121212">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://unpkg.com" />
-<script src="https://unpkg.com"></script>
+<meta name="theme-color" content="#141923">
+<script>
+const l="https://cdn."+"jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet";
+document.write(`<link rel="stylesheet" href="${l}.css"><script src="${l}.js"><\/script>`);
+</script>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-#map{flex:1;width:100%;min-height:200px;z-index:1;background:#1e1e1e}
-.gps-float{position:absolute;top:14px;right:14px;z-index:1000;background:#1e1e1e;color:#ffcc00;border:1.5px solid #333;border-radius:50%;width:46px;height:46px;font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6)}
-.panel{background:#181818;border-top:1px solid #2e2e2e;border-radius:22px 22px 0 0;padding:16px;margin-top:-16px;z-index:1000;box-shadow:0 -4px 24px rgba(0,0,0,.75);max-height:74vh;overflow-y:auto}
-.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.brand{font-weight:800;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:6px}
-.city-badge{background:#ffcc00;color:#111;font-weight:800;font-size:0.75rem;padding:5px 10px;border-radius:999px}
-.input-wrap{position:relative;margin-bottom:10px}
-.input-wrap input{width:100%;padding:13px 42px 13px 14px;border-radius:12px;border:1.5px solid #2e2e2e;background:#222;color:#fff;font-size:0.95rem}
-.input-wrap input:focus{outline:none;border-color:#ffcc00;background:#262626}
-.input-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#ffcc00;font-size:1.1rem;cursor:pointer;padding:4px}
-.suggestions{position:absolute;left:0;right:0;top:100%;background:#252528;border:1px solid #3c3c40;border-radius:12px;margin-top:4px;max-height:210px;overflow-y:auto;z-index:2000;box-shadow:0 8px 20px rgba(0,0,0,.85);display:none}
-.suggestion-item{padding:11px 14px;border-bottom:1px solid #323236;font-size:0.9rem;color:#f2f2f2;cursor:pointer}
-.suggestion-item:last-child{border-bottom:none}
-.suggestion-item:active,.suggestion-item:hover{background:#333338;color:#ffcc00}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.opt-card{background:#222;border:1.5px solid #333;border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
-.opt-card.active{border-color:#ffcc00;background:rgba(255,204,0,.1)}
-.opt-title{font-weight:800;font-size:0.95rem;color:#fff}
-.opt-sub{font-size:0.78rem;color:#aaa;margin-top:2px}
-.pay-btn{background:#222;border:1.5px solid #333;border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:0.9rem;color:#ccc;cursor:pointer}
-.pay-btn.active{background:#238636;border-color:#2ea043;color:#fff}
-.summary{background:#222;border:1px solid #2e2e2e;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.price-big{font-size:1.5rem;font-weight:800;color:#ffcc00}
-.btn-submit{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,#ffd60a,#ffb703);color:#111;font-weight:800;font-size:1.05rem;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 16px rgba(255,204,0,.3)}
-.btn-submit:disabled{opacity:.5}
-.hint{text-align:center;font-size:0.78rem;color:#888;margin-top:8px}
-.status-box{background:#1e2a22;border:1px solid #2ecc71;padding:16px;border-radius:14px;text-align:center}
-.btn-cancel{margin-top:12px;padding:11px;width:100%;border-radius:10px;border:none;background:#e74c3c;color:#fff;font-weight:700;cursor:pointer}
+body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.map-wrap{position:relative;flex:1;width:100%;min-height:220px;background:#141923}
+#map{width:100%;height:100%;z-index:1}
+.top-header{position:absolute;top:14px;left:16px;right:16px;z-index:1000;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.header-title{color:#fff;font-size:1.25rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.75)}
+.city-pill{background:rgba(20,25,35,.85);color:#34d186;border:1px solid rgba(52,209,134,.4);padding:5px 11px;border-radius:999px;font-size:.75rem;font-weight:700}
+.gps-btn{position:absolute;bottom:24px;right:16px;z-index:1000;width:46px;height:46px;border-radius:50%;background:#fff;border:none;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pin-num{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;box-shadow:0 3px 8px rgba(0,0,0,.5);border:2px solid #fff}
+.pin-num span{transform:rotate(45deg)}
+.pin-1{background:#2f3542}
+.pin-2{background:#34d186}
+.sheet{background:#fff;border-radius:20px 20px 0 0;margin-top:-16px;z-index:1001;box-shadow:0 -6px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;max-height:68vh}
+.sheet-handle{width:36px;height:4px;background:#dfe4ea;border-radius:4px;margin:10px auto 6px}
+.sheet-scroll{padding:4px 18px 12px;overflow-y:auto;flex:1}
+.stop-block{position:relative;padding:8px 0;border-bottom:1px solid #f1f2f6}
+.stop-row{display:flex;align-items:center;gap:12px}
+.stop-badge{width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.badge-1{background:#2f3542;color:#fff}
+.badge-2{background:#34d186;color:#fff}
+.stop-inputs{flex:1;min-width:0}
+.addr-input{width:100%;border:none;outline:none;font-size:1.02rem;font-weight:600;color:#1e272e;background:transparent;padding:2px 0}
+.comment-input{width:100%;border:none;outline:none;font-size:.84rem;color:#747d8c;background:transparent;padding:3px 0 0}
+.clear-btn{background:none;border:none;color:#a4b0be;font-size:1.1rem;padding:6px;cursor:pointer}
+.suggestions{position:absolute;left:36px;right:0;top:100%;background:#fff;border:1px solid #e1e4e8;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.16);max-height:190px;overflow-y:auto;z-index:2500;display:none}
+.sug-item{padding:11px 14px;border-bottom:1px solid #f1f2f6;font-size:.9rem;color:#1e272e;cursor:pointer}
+.sug-item:hover,.sug-item:active{background:#f0fdf4;color:#16a34a}
+.phone-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f2f6}
+.phone-row input{flex:1;border:none;outline:none;font-size:.95rem;font-weight:600;color:#1e272e}
+.tariff-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0;border-bottom:1px solid #f1f2f6}
+.tariff-card{border:2px solid #f1f2f6;border-radius:14px;padding:10px 12px;cursor:pointer;background:#fafafa}
+.tariff-card.active{border-color:#34d186;background:#f0fdf4}
+.t-top{font-weight:700;font-size:.95rem;color:#1e272e}
+.t-sub{font-size:.78rem;color:#747d8c;margin-top:3px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0}
+.meta-box{cursor:pointer}
+.meta-label{font-size:.76rem;color:#8395a7;margin-bottom:2px}
+.meta-val{font-size:.95rem;font-weight:700;color:#1e272e}
+.bottom-bar{padding:12px 18px 18px;background:#fff;border-top:1px solid #f1f2f6}
+.bolt-btn{width:100%;height:54px;border:none;border-radius:14px;background:#34d186;color:#fff;font-size:1.05rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 20px;cursor:pointer;box-shadow:0 6px 18px rgba(52,209,134,.35)}
+.price-pill{background:rgba(0,0,0,.14);color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:1.02rem}
+.active-card{padding:18px;text-align:center}
+.active-title{font-size:1.15rem;font-weight:800;color:#1e272e;margin-bottom:6px}
+.active-sub{font-size:.92rem;color:#57606f;margin-bottom:14px}
+.cancel-btn{width:100%;padding:13px;border-radius:12px;border:none;background:#ff4757;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
 </style>
 </head>
 <body>
-
-<div id="map"></div>
-<button class="gps-float" onclick="locateUser(true)" title="Моё местоположение">🎯</button>
-
-<div class="panel">
-  <div class="top-bar">
-    <div class="brand">🚖 Такси и Курьер ПМР</div>
-    <div class="city-badge">Весь ПМР</div>
-  </div>
-
-  <div id="order-form">
-    <div class="input-wrap">
-      <input type="text" id="pickup" placeholder="Откуда? (определяется по GPS или введите...)" autocomplete="off">
-      <button class="input-icon" onclick="locateUser(true)" title="Определить мою локацию">📍</button>
+<div class="map-wrap">
+  <div class="top-header"><div class="header-title">Моя поездка</div><div class="city-pill" id="dist-badge">Весь ПМР</div></div>
+  <div id="map"></div>
+  <button class="gps-btn" onclick="locateUser(true)">📍</button>
+</div>
+<div class="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-scroll" id="order-form">
+    <div class="stop-block">
+      <div class="stop-row">
+        <div class="stop-badge badge-1">1</div>
+        <div class="stop-inputs">
+          <input type="text" class="addr-input" id="pickup" placeholder="Откуда забрать?" autocomplete="off">
+          <input type="text" class="comment-input" id="commentA" placeholder="Подъезд или комментарий к адресу...">
+        </div>
+        <button class="clear-btn" onclick="clearStop('A')">✕</button>
+      </div>
       <div class="suggestions" id="sug-pickup"></div>
     </div>
-
-    <div class="input-wrap">
-      <input type="text" id="dest" placeholder="Куда едем? (напр.: Кирова 15, Мацнева 1...)" autocomplete="off">
-      <button class="input-icon" onclick="setPickMode('B')" title="Указать на карте">🏁</button>
+    <div class="stop-block">
+      <div class="stop-row">
+        <div class="stop-badge badge-2">2</div>
+        <div class="stop-inputs">
+          <input type="text" class="addr-input" id="dest" placeholder="Куда едем?" autocomplete="off">
+          <input type="text" class="comment-input" id="commentB" placeholder="Подъезд или комментарий к адресу...">
+        </div>
+        <button class="clear-btn" onclick="clearStop('B')">🗑️</button>
+      </div>
       <div class="suggestions" id="sug-dest"></div>
     </div>
-
-    <div class="input-wrap">
-      <input type="tel" id="phone" placeholder="Ваш номер телефона (напр.: 0777...)">
+    <div class="phone-row"><span>📞</span><input type="tel" id="phone" placeholder="Номер телефона (напр.: 0777...)"></div>
+    <div class="tariff-grid">
+      <div class="tariff-card active" id="srv-taxi" onclick="setService('Taxi')"><div class="t-top">🚕 Такси</div><div class="t-sub">16 ₽ + 5 ₽/км</div></div>
+      <div class="tariff-card" id="srv-curier" onclick="setService('Curier')"><div class="t-top">📦 Курьер</div><div class="t-sub">20 ₽ + 6 ₽/км</div></div>
     </div>
-
-    <div class="grid-2">
-      <div class="opt-card active" id="srv-taxi" onclick="setService('Taxi')">
-        <div class="opt-title">🚕 Такси</div>
-        <div class="opt-sub">16 ₽ + 5 ₽/км</div>
-      </div>
-      <div class="opt-card" id="srv-curier" onclick="setService('Curier')">
-        <div class="opt-title">📦 Курьер</div>
-        <div class="opt-sub">20 ₽ + 6 ₽/км</div>
-      </div>
+    <div class="meta-grid">
+      <div class="meta-box"><div class="meta-label">Время подачи</div><div class="meta-val">Ближайшее</div></div>
+      <div class="meta-box" onclick="togglePayment()"><div class="meta-label">Способ оплаты</div><div class="meta-val" id="pay-label">💵 Наличные ▾</div></div>
     </div>
-
-    <div class="grid-2">
-      <div class="pay-btn active" id="pay-cash" onclick="setPayment('Numerar')">💵 Наличные</div>
-      <div class="pay-btn" id="pay-card" onclick="setPayment('Card')">📱 Клевер / АПБ</div>
-    </div>
-
-    <div class="summary">
-      <div>
-        <div style="font-weight:700;font-size:0.9rem" id="dist-text">Расстояние: 0.0 км</div>
-        <div style="font-size:0.78rem;color:#999" id="route-hint">Укажите точки А и Б</div>
-      </div>
-      <div class="price-big" id="price-text">16 ₽</div>
-    </div>
-
-    <button class="btn-submit" id="submit-btn" onclick="sendOrder()">ЗАКАЗАТЬ СЕЙЧАС</button>
-    <div class="hint">Нажмите 🎯 для вашей локации или выберите адрес из списка</div>
   </div>
-
-  <div id="active-status" style="display:none">
-    <div class="status-box">
-      <div id="status-title" style="font-weight:800;font-size:1.1rem;color:#ffcc00">⏳ Поиск водителя...</div>
-      <div id="status-desc" style="margin-top:6px;font-size:0.95rem;color:#ddd">Заказ отправлен диспетчеру.</div>
-      <button class="btn-cancel" onclick="cancelOrder()">Отменить заказ</button>
-    </div>
+  <div class="bottom-bar" id="bottom-action">
+    <button class="bolt-btn" id="submit-btn" onclick="sendOrder()"><span id="btn-label">Вызвать такси</span><span class="price-pill" id="price-text">16 Руб.</span></button>
+  </div>
+  <div class="active-card" id="active-status" style="display:none">
+    <div class="active-title" id="status-title">⏳ Ищем водителя...</div>
+    <div class="active-sub" id="status-desc">Заказ передан в диспетчерскую ПМР</div>
+    <button class="cancel-btn" onclick="cancelOrder()">Отменить поездку</button>
   </div>
 </div>
-
 <script type="module">
 const p = "https://";
 const fb = p + "www.gstatic." + "com/firebasejs/10.8.0/";
-const tilesUrl = p + "{s}.tile.openstreetmap." + "org/{z}/{x}/{y}.png";
-const nomUrlBase = p + "nominatim.openstreetmap." + "org/";
+const darkTiles = p + "{s}.basemaps.cartocdn." + "com/dark_all/{z}/{x}/{y}{r}.png";
+const nomBase = p + "nominatim.openstreetmap." + "org/";
+const osrmBase = p + "router.project-osrm." + "org/route/v1/driving/";
 
 const { initializeApp } = await import(fb + "firebase-app.js");
 const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import(fb + "firebase-firestore.js");
 
-const firebaseConfig = {
+const app = initializeApp({
   apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
   authDomain: "taxi-pnr.firebaseapp." + "com",
   projectId: "taxi-pnr",
   storageBucket: "taxi-pnr.firebasestorage." + "app",
   messagingSenderId: "965343805815",
   appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-};
-
-const app = initializeApp(firebaseConfig);
+});
 const db = getFirestore(app);
 
-// Инициализация карты
-const map = L.map('map').setView([46.8315, 29.4711], 13);
-L.tileLayer(tilesUrl, {
-  maxZoom: 19,
-  attribution: '© OpenStreetMap'
-}).addTo(map);
+const map = L.map('map', { zoomControl: false }).setView([46.8315, 29.4711], 14);
+L.tileLayer(darkTiles, { maxZoom: 19 }).addTo(map);
 setTimeout(() => map.invalidateSize(), 300);
 
-let pointA = null, pointB = null;
-let markerA = null, markerB = null, routeLine = null, userCircle = null;
-let pickMode = 'B';
-let service = 'Taxi';
-let payment = 'Numerar';
-let currentDistKm = 0;
-let currentPrice = 16;
-let activeOrderId = localStorage.getItem('activeOrderId') || null;
+const icon1 = L.divIcon({ className: '', html: '<div class="pin-num pin-1"><span>1</span></div>', iconSize:, iconAnchor: [14, 28] });
+const icon2 = L.divIcon({ className: '', html: '<div class="pin-num pin-2"><span>2</span></div>', iconSize:, iconAnchor: [14, 28] });
 
+let pointA = null, pointB = null, markerA = null, markerB = null, routeLine = null, userDot = null;
+let service = 'Taxi', payment = 'Numerar', currentDistKm = 0, currentPrice = 16;
+let activeOrderId = localStorage.getItem('activeOrderId') || null;
 document.getElementById('phone').value = localStorage.getItem('clientPhone') || '';
 
 const pmrPlaces = [
@@ -164,18 +154,183 @@ const pmrPlaces = [
   { name: "с. Суклея", lat: 46.8150, lng: 29.6650 },
   { name: "с. Терновка", lat: 46.8210, lng: 29.5550 },
   { name: "с. Кицканы", lat: 46.7840, lng: 29.6140 },
-  { name: "с. Ближний Хутор", lat: 46.8720, lng: 29.6350 },
-  { name: "с. Протягайловка", lat: 46.8450, lng: 29.4350 },
-  { name: "с. Гыска", lat: 46.8080, lng: 29.4320 },
   { name: "Бендеры, ул. Кирова", lat: 46.8268, lng: 29.4785 },
   { name: "Бендеры, ул. Ленина", lat: 46.8252, lng: 29.4760 },
   { name: "Бендеры, ул. Суворова", lat: 46.8240, lng: 29.4810 },
-  { name: "Бендеры, ул. Котовского", lat: 46.8225, lng: 29.4795 },
-  { name: "Бендеры, ул. Советская", lat: 46.8275, lng: 29.4802 },
-  { name: "Бендеры, ул. Лазо", lat: 46.8260, lng: 29.4740 },
-  { name: "Бендеры, ул. Гагарина", lat: 46.8285, lng: 29.4825 },
   { name: "Бендеры, ул. Кишинёвская", lat: 46.8390, lng: 29.4610 },
   { name: "Бендеры, ул. Мацнева", lat: 46.8435, lng: 29.4545 },
   { name: "Бендеры, ул. Ермакова (БАМ)", lat: 46.8420, lng: 29.4550 },
-  { name: "Бендеры, ул. 40 лет Победы (БАМ)", lat: 46.8455, lng: 29.4520 },
-  { name: "Бендеры, ул. Коммунистическая", lat: 46.8295, lng: 29.4735 },
+  { name: "Тирасполь, ул. 25 Октября", lat: 46.8365, lng: 29.6120 },
+  { name: "Тирасполь, ул. Карла Либкнехта", lat: 46.8410, lng: 29.6150 },
+  { name: "Тирасполь, ул. Юности", lat: 46.8390, lng: 29.6550 }
+];
+
+window.locateUser = (forceCenter = false) => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    if (userDot) map.removeLayer(userDot);
+    userDot = L.circleMarker([lat, lng], { radius: 8, fillColor: "#34d186", color: "#fff", weight: 2.5, fillOpacity: 1 }).addTo(map);
+    if (!pointA || forceCenter) {
+      setPoint('A', { lat, lng }, false);
+      map.setView([lat, lng], 15);
+      await reverseGeocode(lat, lng, 'pickup');
+    }
+  }, () => { if (forceCenter) alert("Включите GPS в настройках телефона."); }, { enableHighAccuracy: true, timeout: 10000 });
+};
+
+function setPoint(which, latlng, shouldGeocode = true) {
+  if (which === 'A') {
+    pointA = latlng;
+    if (markerA) map.removeLayer(markerA);
+    markerA = L.marker(pointA, { icon: icon1 }).addTo(map);
+    if (shouldGeocode) reverseGeocode(latlng.lat, latlng.lng, 'pickup');
+  } else {
+    pointB = latlng;
+    if (markerB) map.removeLayer(markerB);
+    markerB = L.marker(pointB, { icon: icon2 }).addTo(map);
+    if (shouldGeocode) reverseGeocode(latlng.lat, latlng.lng, 'dest');
+  }
+  buildRoadRoute();
+}
+
+window.clearStop = (which) => {
+  if (which === 'A') { pointA = null; if (markerA) map.removeLayer(markerA); document.getElementById('pickup').value = ''; }
+  else { pointB = null; if (markerB) map.removeLayer(markerB); document.getElementById('dest').value = ''; }
+  if (routeLine) map.removeLayer(routeLine);
+  currentDistKm = 0;
+  document.getElementById('dist-badge').innerText = 'Весь ПМР';
+  updatePriceDisplay();
+};
+
+async function buildRoadRoute() {
+  if (!pointA || !pointB) return;
+  if (routeLine) map.removeLayer(routeLine);
+  try {
+    const res = await fetch(`${osrmBase}${pointA.lng},${pointA.lat};${pointB.lng},${pointB.lat}?overview=full&geometries=geojson`);
+    const data = await res.json();
+    if (data.routes && data.routes.length > 0) {
+      const route = data.routes[0];
+      routeLine = L.polyline(route.geometry.coordinates.map(c => [c[1], c[0]]), { color: '#34d186', weight: 5 }).addTo(map);
+      map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+      currentDistKm = Math.max(0.5, route.distance / 1000);
+      document.getElementById('dist-badge').innerText = `${currentDistKm.toFixed(1)} км`;
+      updatePriceDisplay();
+      return;
+    }
+  } catch (e) {}
+  routeLine = L.polyline([pointA, pointB], { color: '#34d186', weight: 5 }).addTo(map);
+  const R = 6371, dLat = (pointB.lat - pointA.lat) * Math.PI / 180, dLon = (pointB.lng - pointA.lng) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(pointA.lat*Math.PI/180)*Math.cos(pointB.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+  currentDistKm = Math.max(0.5, R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.25);
+  document.getElementById('dist-badge').innerText = `${currentDistKm.toFixed(1)} км`;
+  updatePriceDisplay();
+}
+
+function updatePriceDisplay() {
+  const base = service === 'Taxi' ? 16 : 20, perKm = service === 'Taxi' ? 5 : 6;
+  currentPrice = currentDistKm > 0 ? Math.round(base + currentDistKm * perKm) : base;
+  document.getElementById('price-text').innerText = `${currentPrice} Руб.`;
+  document.getElementById('btn-label').innerText = service === 'Taxi' ? 'Вызвать такси' : 'Вызвать курьера';
+}
+
+async function reverseGeocode(lat, lng, inputId) {
+  try {
+    const res = await fetch(`${nomBase}reverse?format=json&accept-language=ru&lat=${lat}&lon=${lng}`);
+    const data = await res.json();
+    if (data && data.address) {
+      const road = data.address.road || data.address.suburb || '';
+      const house = data.address.house_number ? ', ' + data.address.house_number : '';
+      const city = data.address.city || data.address.town || data.address.village || '';
+      document.getElementById(inputId).value = `${road ? road + house : city}${city && road ? ' (' + city + ')' : ''}`;
+    }
+  } catch (e) { document.getElementById(inputId).value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
+}
+
+function setupAutocomplete(inputId, sugBoxId, pointKey) {
+  const input = document.getElementById(inputId), box = document.getElementById(sugBoxId);
+  let timer;
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    clearTimeout(timer);
+    if (q.length < 2) { box.style.display = 'none'; return; }
+    const localMatches = pmrPlaces.filter(s => s.name.toLowerCase().includes(q.toLowerCase()));
+    renderSuggestions(localMatches, box, input, pointKey);
+    timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`${nomBase}search?format=json&addressdetails=1&accept-language=ru&limit=8&viewbox=28.4,48.2,30.1,46.4&bounded=1&q=${encodeURIComponent(q)}`);
+        const apiData = await res.json();
+        const apiMatches = apiData.map(item => {
+          const a = item.address || {};
+          const city = a.city || a.town || a.village || '';
+          const road = a.road || a.pedestrian || a.suburb || '';
+          const house = a.house_number ? ', ' + a.house_number : '';
+          return { name: city && road ? `${city}, ${road}${house}` : (road ? `${road}${house}` : item.display_name.split(',').slice(0, 3).join(',')), lat: parseFloat(item.lat), lng: parseFloat(item.lon) };
+        });
+        const combined = [...localMatches];
+        apiMatches.forEach(am => { if (am.name && !combined.some(c => c.name === am.name)) combined.push(am); });
+        renderSuggestions(combined.slice(0, 8), box, input, pointKey);
+      } catch (e) {}
+    }, 300);
+  });
+}
+
+function renderSuggestions(items, box, input, pointKey) {
+  if (!items.length) { box.style.display = 'none'; return; }
+  box.innerHTML = '';
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'sug-item';
+    div.innerText = '📍 ' + item.name;
+    div.onclick = () => { input.value = item.name; box.style.display = 'none'; setPoint(pointKey, { lat: item.lat, lng: item.lng }, false); map.setView([item.lat, item.lng], 15); };
+    box.appendChild(div);
+  });
+  box.style.display = 'block';
+}
+
+setupAutocomplete('pickup', 'sug-pickup', 'A');
+setupAutocomplete('dest', 'sug-dest', 'B');
+map.on('click', (e) => { if (!pointA) setPoint('A', e.latlng, true); else setPoint('B', e.latlng, true); });
+
+window.setService = (s) => { service = s; document.getElementById('srv-taxi').classList.toggle('active', s === 'Taxi'); document.getElementById('srv-curier').classList.toggle('active', s === 'Curier'); updatePriceDisplay(); };
+window.togglePayment = () => { payment = payment === 'Numerar' ? 'Card' : 'Numerar'; document.getElementById('pay-label').innerText = payment === 'Numerar' ? '💵 Наличные ▾' : '📱 Клевер / АПБ ▾'; };
+
+window.sendOrder = async () => {
+  const punctA = document.getElementById('pickup').value.trim(), punctB = document.getElementById('dest').value.trim(), telefon = document.getElementById('phone').value.trim();
+  const cA = document.getElementById('commentA').value.trim(), cB = document.getElementById('commentB').value.trim();
+  if (!punctA || !punctB) return alert('Укажите адрес отправления (1) и назначения (2)!');
+  if (!telefon) return alert('Введите ваш номер телефона!');
+  localStorage.setItem('clientPhone', telefon);
+  const btn = document.getElementById('submit-btn'); btn.disabled = true; document.getElementById('btn-label').innerText = 'Отправка...';
+  try {
+    const docRef = await addDoc(collection(db, "comenzi"), {
+      serviciu: service, punctA, punctB, telefon,
+      detalii: [cA ? `Откуда: ${cA}` : '', cB ? `Куда: ${cB}` : ''].filter(Boolean).join(' | '),
+      plata: payment, pret: currentPrice, distanta: `${currentDistKm > 0 ? currentDistKm.toFixed(1) : '2.0'} км`,
+      status: "noua", soferInfo: "", createdAt: serverTimestamp()
+    });
+    activeOrderId = docRef.id; localStorage.setItem('activeOrderId', activeOrderId); listenToOrder(activeOrderId);
+  } catch (err) { alert('Ошибка: ' + err.message); } finally { btn.disabled = false; updatePriceDisplay(); }
+};
+
+function listenToOrder(orderId) {
+  document.getElementById('order-form').style.display = 'none';
+  document.getElementById('bottom-action').style.display = 'none';
+  document.getElementById('active-status').style.display = 'block';
+  onSnapshot(doc(db, "comenzi", orderId), (snap) => {
+    if (!snap.exists()) return resetUI();
+    const d = snap.data(), t = document.getElementById('status-title'), s = document.getElementById('status-desc');
+    if (d.status === 'noua') { t.innerText = '⏳ Ищем водителя...'; s.innerText = `${d.punctA} → ${d.punctB} • ${d.pret} Руб.`; }
+    else if (d.status === 'acceptata') { t.innerText = '✅ Водитель уже едет!'; t.style.color = '#16a34a'; s.innerText = `Автомобиль: ${d.soferInfo}`; }
+    else resetUI();
+  });
+}
+
+window.cancelOrder = async () => { if (activeOrderId) { await updateDoc(doc(db, "comenzi", activeOrderId), { status: "anulata" }); resetUI(); } };
+function resetUI() { localStorage.removeItem('activeOrderId'); activeOrderId = null; document.getElementById('order-form').style.display = 'block'; document.getElementById('bottom-action').style.display = 'block'; document.getElementById('active-status').style.display = 'none'; }
+
+locateUser(false);
+if (activeOrderId) listenToOrder(activeOrderId);
+</script>
+</body>
+</html>
