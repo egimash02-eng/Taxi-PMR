@@ -16,6 +16,8 @@ document.write(`<link rel="stylesheet" href="${l}.css"><script src="${l}.js"><\/
 body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .map-wrap{position:relative;flex:1;width:100%;min-height:220px;background:#141923}
 #map{width:100%;height:100%;z-index:1}
+  .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
+  
 .top-header{position:absolute;top:14px;left:16px;right:16px;z-index:1000;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .header-title{color:#fff;font-size:1.25rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.75)}
 .city-pill{background:rgba(20,25,35,.85);color:#34d186;border:1px solid rgba(52,209,134,.4);padding:5px 11px;border-radius:999px;font-size:.75rem;font-weight:700}
@@ -95,9 +97,17 @@ body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direc
       <div class="tariff-card active" id="srv-taxi" onclick="setService('Taxi')"><div class="t-top">🚕 Такси</div><div class="t-sub">16 ₽ + 5 ₽/км</div></div>
       <div class="tariff-card" id="srv-curier" onclick="setService('Curier')"><div class="t-top">📦 Курьер</div><div class="t-sub">20 ₽ + 6 ₽/км</div></div>
     </div>
-    <div class="meta-grid">
+        <div class="meta-grid">
       <div class="meta-box"><div class="meta-label">Время подачи</div><div class="meta-val">Ближайшее</div></div>
       <div class="meta-box" onclick="togglePayment()"><div class="meta-label">Способ оплаты</div><div class="meta-val" id="pay-label">💵 Наличные ▾</div></div>
+    </div>
+    <div id="card-box" style="display:none;background:#f0fdf4;border:1.5px solid #34d186;border-radius:12px;padding:12px;margin-bottom:10px;font-size:0.88rem;color:#1e272e">
+      <div style="font-weight:700;margin-bottom:4px">💳 Перевод на карту АПБ / Клевер:</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span id="my-card-num" style="font-weight:800;font-size:0.98rem">9104 0111 0983 0565</span>
+        <button type="button" onclick="copyCard()" style="background:#34d186;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Копировать</button>
+      </div>
+      <div style="font-size:0.76rem;color:#57606f;margin-top:4px">Переведите точную сумму поездки и покажите чек водителю</div>
     </div>
   </div>
   <div class="bottom-bar" id="bottom-action">
@@ -112,7 +122,8 @@ body{margin:0;padding:0;background:#141923;color:#1c1e21;display:flex;flex-direc
 <script type="module">
 const p = "https://";
 const fb = p + "www.gstatic." + "com/firebasejs/10.8.0/";
-const darkTiles = p + "{s}.basemaps.cartocdn." + "com/dark_all/{z}/{x}/{y}{r}.png";
+const darkTiles = p + "{s}.tile.openstreetmap." + "org/{z}/{x}/{y}.png";
+
 const nomBase = p + "nominatim.openstreetmap." + "org/";
 const osrmBase = p + "router.project-osrm." + "org/route/v1/driving/";
 
@@ -309,7 +320,18 @@ setupAutocomplete('dest', 'sug-dest', 'B');
 map.on('click', (e) => { if (!pointA) setPoint('A', e.latlng, true); else setPoint('B', e.latlng, true); });
 
 window.setService = (s) => { service = s; document.getElementById('srv-taxi').classList.toggle('active', s === 'Taxi'); document.getElementById('srv-curier').classList.toggle('active', s === 'Curier'); updatePriceDisplay(); };
-window.togglePayment = () => { payment = payment === 'Numerar' ? 'Card' : 'Numerar'; document.getElementById('pay-label').innerText = payment === 'Numerar' ? '💵 Наличные ▾' : '📱 Клевер / АПБ ▾'; };
+window.togglePayment = () => {
+  payment = payment === 'Numerar' ? 'Card' : 'Numerar';
+  document.getElementById('pay-label').innerText = payment === 'Numerar' ? '💵 Наличные ▾' : '📱 Клевер / АПБ ▾';
+  document.getElementById('card-box').style.display = payment === 'Card' ? 'block' : 'none';
+};
+
+window.copyCard = () => {
+  const num = document.getElementById('my-card-num').innerText;
+  navigator.clipboard.writeText(num);
+  alert('Скопировано: ' + num);
+};
+
 
 window.sendOrder = async () => {
   const punctA = document.getElementById('pickup').value.trim(), punctB = document.getElementById('dest').value.trim(), telefon = document.getElementById('phone').value.trim();
