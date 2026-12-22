@@ -51,16 +51,7 @@
     import { initializeApp } from "https://gstatic.com";
     import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://gstatic.com";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDcAqrS_f7v59MMB-hzDtFmEPFWiVn0MEs",
-      authDomain: "taxi-pmr-75faf.firebaseapp.com",
-      databaseURL: "https://taxi-pmr-75faf-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "taxi-pmr-75faf",
-      storageBucket: "taxi-pmr-75faf.firebasestorage.app",
-      messagingSenderId: "11567797539",
-      appId: "1:11567797539:web:65bb5cff6938547ddae896",
-      measurementId: "G-6HFPQ4967B"
-    };
+
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
