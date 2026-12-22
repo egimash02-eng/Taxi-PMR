@@ -9,125 +9,28 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #111827; color: #f9fafb; padding-bottom: 40px; }
-    
-    /* Шапка */
-    .header {
-      background: #1f2937;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      border-bottom: 1px solid #374151;
-    }
-    .header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .status-badge {
-      background: #065f46;
-      color: #34d399;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid #059669;
-    }
+    .header { background: #1f2937; padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #374151; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .status-badge { background: #065f46; color: #34d399; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #059669; }
     .status-badge.offline { background: #7f1d1d; color: #fca5a5; border-color: #dc2626; }
-
-    /* Панель управления */
-    .controls {
-      padding: 12px 16px;
-      display: flex;
-      gap: 10px;
-    }
-    .btn-small {
-      flex: 1;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #374151;
-      background: #1f2937;
-      color: #d1d5db;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-small:active { background: #374151; }
-
-    /* Список заказов */
+    .controls { padding: 12px 16px; display: flex; gap: 10px; }
+    .btn-small { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; font-size: 13px; font-weight: 600; cursor: pointer; }
     .container { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
-    .empty-state {
-      text-align: center;
-      padding: 50px 20px;
-      color: #9ca3af;
-      background: #1f2937;
-      border-radius: 16px;
-      margin-top: 10px;
-    }
-
-    /* Карточка заказа */
-    .order-card {
-      background: #1f2937;
-      border-radius: 16px;
-      padding: 16px;
-      border: 1px solid #374151;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-    }
+    .empty-state { text-align: center; padding: 50px 20px; color: #9ca3af; background: #1f2937; border-radius: 16px; margin-top: 10px; }
+    .order-card { background: #1f2937; border-radius: 16px; padding: 16px; border: 1px solid #374151; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
     .order-card.active { border: 2px solid #10b981; }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #374151;
-    }
-    .tariff-tag {
-      background: #374151;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #374151; }
+    .tariff-tag { background: #374151; padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .price-tag { font-size: 20px; font-weight: 800; color: #34d399; }
-
     .route-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
-    .dot {
-      width: 22px; height: 22px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 2px;
-    }
+    .dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
     .dot-a { background: #374151; color: #fff; }
     .dot-b { background: #10b981; color: #fff; }
     .addr-text { font-size: 15px; font-weight: 600; line-height: 1.3; }
     .comment-text { font-size: 13px; color: #9ca3af; margin-top: 2px; }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #9ca3af;
-      margin: 12px 0;
-      background: #111827;
-      padding: 8px 12px;
-      border-radius: 10px;
-    }
-
-    /* Кнопки действий */
+    .meta-row { display: flex; justify-content: space-between; font-size: 13px; color: #9ca3af; margin: 12px 0; background: #111827; padding: 8px 12px; border-radius: 10px; }
     .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      display: block;
-    }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block; }
     .btn-accept { background: #10b981; color: #064e3b; }
     .btn-nav { background: #f59e0b; color: #111827; }
     .btn-call { background: #3b82f6; color: #ffffff; }
@@ -143,111 +46,140 @@
   </div>
 
   <div class="controls">
-    <button class="btn-small" onclick="renderOrders()">🔄 Обновить</button>
+    <button class="btn-small" onclick="fetchOrders()">🔄 Обновить</button>
     <button class="btn-small" onclick="addTestOrder()">➕ Тестовый заказ</button>
   </div>
 
-  <div class="container" id="ordersList"></div>
+  <div class="container" id="ordersList">
+    <div class="empty-state">Загрузка заказов...</div>
+  </div>
 
   <script>
+    const DB_URL = "https://firebasedatabase.app";
+
     let isOnline = true;
+    let lastKnownIds = new Set();
+    let firstLoad = true;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
 
     function toggleOnline() {
       isOnline = !isOnline;
       const btn = document.getElementById('statusBtn');
-      if (isOnline) {
-        btn.textContent = '● На линии';
-        btn.classList.remove('offline');
-      } else {
-        btn.textContent = '○ Не на линии';
-        btn.classList.add('offline');
-      }
-      renderOrders();
+      btn.textContent = isOnline ? '● На линии' : '○ Не на линии';
+      btn.classList.toggle('offline', !isOnline);
+      fetchOrders();
     }
 
-    function getOrders() {
+    async function fetchOrders() {
+      const list = document.getElementById('ordersList');
+      if (!isOnline) {
+        list.innerHTML = '<div class="empty-state">Вы не на линии. Нажмите кнопку сверху, чтобы принимать заказы.</div>';
+        return;
+      }
+
       try {
-        return JSON.parse(localStorage.getItem('pmr_orders') || '[]');
-      } catch (e) {
-        return [];
+        const res = await fetch(`${DB_URL}/orders.json`);
+        const data = await res.json();
+
+        if (!data) {
+          list.innerHTML = '<div class="empty-state">Активных заказов пока нет.</div>';
+          lastKnownIds.clear();
+          firstLoad = false;
+          return;
+        }
+
+        const orders = Object.entries(data)
+          .map(([key, val]) => ({ firebaseKey: key, ...val }))
+          .reverse();
+
+        const newIds = new Set(orders.map(o => o.firebaseKey));
+        if (!firstLoad) {
+          for (let id of newIds) {
+            if (!lastKnownIds.has(id)) {
+              playBeep();
+              break;
+            }
+          }
+        }
+        lastKnownIds = newIds;
+        firstLoad = false;
+
+        renderOrders(orders);
+      } catch (err) {
+        list.innerHTML = '<div class="empty-state">Ошибка подключения к базе данных.</div>';
       }
     }
 
-    function saveOrders(orders) {
-      localStorage.setItem('pmr_orders', JSON.stringify(orders));
-      renderOrders();
-    }
-
-    function acceptOrder(id) {
-      const orders = getOrders().map(o => o.id === id ? { ...o, status: 'accepted' } : o);
-      saveOrders(orders);
-    }
-
-    function completeOrder(id) {
-      if (!confirm('Завершить и убрать заказ из списка?')) return;
-      const orders = getOrders().filter(o => o.id !== id);
-      saveOrders(orders);
-    }
-
-    function addTestOrder() {
-      const orders = getOrders();
-      orders.unshift({
-        id: Date.now().toString(),
-        from: 'улица Мацнева, 1 (Бендеры)',
-        fromComment: 'Подъезд 2',
-        to: 'ТЦ Шериф, ул. Ленина (Бендеры)',
-        toComment: '',
-        phone: '077631234',
-        tariff: 'Такси',
-        payment: 'Наличные',
-        price: 26,
-        status: 'new',
-        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    async function acceptOrder(firebaseKey) {
+      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'accepted' })
       });
-      saveOrders(orders);
+      fetchOrders();
+    }
+
+    async function completeOrder(firebaseKey) {
+      if (!confirm('Завершить и удалить заказ?')) return;
+      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
+        method: 'DELETE'
+      });
+      fetchOrders();
+    }
+
+    async function addTestOrder() {
+      await fetch(`${DB_URL}/orders.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: 'улица Мацнева, 1 (Бендеры)',
+          fromComment: 'Подъезд 2',
+          to: 'ТЦ Шериф, ул. Ленина (Бендеры)',
+          toComment: '',
+          phone: '077631234',
+          tariff: 'Такси',
+          payment: 'Наличные',
+          price: 26,
+          status: 'new',
+          time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        })
+      });
+      fetchOrders();
     }
 
     function openYandexNav(address) {
       const query = encodeURIComponent(address);
-      // Открывает приложение Яндекс.Навигатор или веб-карту, если оно не установлено
       window.open(`https://yandex.ru{query}`, '_blank');
     }
 
-    function renderOrders() {
+    function renderOrders(orders) {
       const list = document.getElementById('ordersList');
-      if (!isOnline) {
-        list.innerHTML = '<div class="empty-state">Вы не на линии.<br>Нажмите «Не на линии» сверху, чтобы принимать заказы.</div>';
-        return;
-      }
-
-      const orders = getOrders();
-      if (!orders.length) {
-        list.innerHTML = '<div class="empty-state">Активных заказов пока нет.<br><br>Нажмите <b>«➕ Тестовый заказ»</b> сверху, чтобы проверить работу кнопок.</div>';
-        return;
-      }
-
       list.innerHTML = orders.map(order => {
         const isAccepted = order.status === 'accepted';
-        const price = order.price || '—';
-        const tariff = order.tariff || 'Такси';
-        const payment = order.payment || 'Наличные';
-        const phone = order.phone || '';
-
         return `
           <div class="order-card ${isAccepted ? 'active' : ''}">
             <div class="card-top">
-              <span class="tariff-tag">${tariff} • ${payment}</span>
-              <span class="price-tag">${price} ₽</span>
+              <span class="tariff-tag">${order.tariff || 'Такси'} • ${order.payment || 'Наличные'}</span>
+              <span class="price-tag">${order.price || '—'} ₽</span>
             </div>
-
             <div class="route-row">
               <div class="dot dot-a">1</div>
               <div>
-                <div class="addr-text">${order.from || 'Адрес подачи не указан'}</div>
+                <div class="addr-text">${order.from || 'Адрес не указан'}</div>
                 ${order.fromComment ? `<div class="comment-text">${order.fromComment}</div>` : ''}
               </div>
             </div>
-
             <div class="route-row">
               <div class="dot dot-b">2</div>
               <div>
@@ -255,22 +187,20 @@
                 ${order.toComment ? `<div class="comment-text">${order.toComment}</div>` : ''}
               </div>
             </div>
-
             <div class="meta-row">
-              <span>📞 ${phone || 'Без телефона'}</span>
+              <span>📞 ${order.phone || 'Без телефона'}</span>
               <span>🕒 ${order.time || 'Сейчас'}</span>
             </div>
-
             <div class="actions">
               ${!isAccepted ? `
-                <button class="btn btn-accept" onclick="acceptOrder('${order.id}')">✅ Принять заказ</button>
+                <button class="btn btn-accept" onclick="acceptOrder('${order.firebaseKey}')">✅ Принять заказ</button>
               ` : `
                 <div class="row-2">
                   <button class="btn btn-nav" onclick="openYandexNav('${(order.from || '').replace(/'/g, "\\'")}')">🧭 К клиенту (А)</button>
                   <button class="btn btn-nav" onclick="openYandexNav('${(order.to || '').replace(/'/g, "\\'")}')">🏁 В точку (Б)</button>
                 </div>
-                ${phone ? `<a class="btn btn-call" href="tel:${phone}">📞 Позвонить клиенту</a>` : ''}
-                <button class="btn btn-done" onclick="completeOrder('${order.id}')">✔ Завершить поездку</button>
+                ${order.phone ? `<a class="btn btn-call" href="tel:${order.phone}">📞 Позвонить клиенту</a>` : ''}
+                <button class="btn btn-done" onclick="completeOrder('${order.firebaseKey}')">✔ Завершить поездку</button>
               `}
             </div>
           </div>
@@ -278,9 +208,8 @@
       }).join('');
     }
 
-    // Автообновление списка каждые 3 секунды
-    setInterval(renderOrders, 3000);
-    renderOrders();
+    setInterval(fetchOrders, 3000);
+    fetchOrders();
   </script>
 </body>
 </html>
