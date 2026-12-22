@@ -16,7 +16,7 @@
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 #map{flex:1;width:100%;min-height:180px;z-index:1;background:#1e1e1e}
-.gps-float{position:absolute;top:14px;right:14px;z-index:1000;background:#1e1e1e;color:#ffcc00;border:1.5px solid #333;border-radius:50%;width:44px;height:44px;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.gps-float{position:absolute;top:14px;right:14px;z-index:1000;background:#1e1e1e;color:#ffcc00;border:1.5px solid #333;border-radius:50%;width:46px;height:46px;font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6)}
 .panel{background:#181818;border-top:1px solid #2e2e2e;border-radius:22px 22px 0 0;padding:16px;margin-top:-16px;z-index:1000;box-shadow:0 -4px 24px rgba(0,0,0,.75);max-height:74vh;overflow-y:auto}
 .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .brand{font-weight:800;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:6px}
@@ -25,7 +25,7 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direc
 .input-wrap input{width:100%;padding:13px 42px 13px 14px;border-radius:12px;border:1.5px solid #2e2e2e;background:#222;color:#fff;font-size:0.95rem}
 .input-wrap input:focus{outline:none;border-color:#ffcc00;background:#262626}
 .input-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#ffcc00;font-size:1.1rem;cursor:pointer;padding:4px}
-.suggestions{position:absolute;left:0;right:0;top:100%;background:#252528;border:1px solid #3c3c40;border-radius:12px;margin-top:4px;max-height:210px;overflow-y:auto;z-index:2000;box-shadow:0 8px 20px rgba(0,0,0,.8);display:none}
+.suggestions{position:absolute;left:0;right:0;top:100%;background:#252528;border:1px solid #3c3c40;border-radius:12px;margin-top:4px;max-height:210px;overflow-y:auto;z-index:2000;box-shadow:0 8px 20px rgba(0,0,0,.85);display:none}
 .suggestion-item{padding:11px 14px;border-bottom:1px solid #323236;font-size:0.9rem;color:#f2f2f2;cursor:pointer}
 .suggestion-item:last-child{border-bottom:none}
 .suggestion-item:active,.suggestion-item:hover{background:#333338;color:#ffcc00}
@@ -58,13 +58,13 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direc
 
   <div id="order-form">
     <div class="input-wrap">
-      <input type="text" id="pickup" placeholder="Откуда? (город, улица, дом или GPS)" autocomplete="off">
+      <input type="text" id="pickup" placeholder="Откуда? (определяется по GPS или введите...)" autocomplete="off">
       <button class="input-icon" onclick="locateUser(true)" title="Определить мою локацию">📍</button>
       <div class="suggestions" id="sug-pickup"></div>
     </div>
 
     <div class="input-wrap">
-      <input type="text" id="dest" placeholder="Куда едем? (напр.: Кирова 15, Тирасполь...)" autocomplete="off">
+      <input type="text" id="dest" placeholder="Куда едем? (напр.: Кирова 15, Мацнева 1...)" autocomplete="off">
       <button class="input-icon" onclick="setPickMode('B')" title="Указать на карте">🏁</button>
       <div class="suggestions" id="sug-dest"></div>
     </div>
@@ -76,7 +76,7 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direc
     <div class="grid-2">
       <div class="opt-card active" id="srv-taxi" onclick="setService('Taxi')">
         <div class="opt-title">🚕 Такси</div>
-        <div class="opt-sub">16 ₽ + 5 ₽/км</div>
+        <div class="opt-sub">15 ₽ + 7 ₽/км</div>
       </div>
       <div class="opt-card" id="srv-curier" onclick="setService('Curier')">
         <div class="opt-title">📦 Курьер</div>
@@ -98,7 +98,7 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direc
     </div>
 
     <button class="btn-submit" id="submit-btn" onclick="sendOrder()">ЗАКАЗАТЬ СЕЙЧАС</button>
-    <div class="hint">Введите город и улицу (любой населённый пункт ПМР)</div>
+    <div class="hint">Нажмите 🎯 для вашей локации или выберите адрес из списка</div>
   </div>
 
   <div id="active-status" style="display:none">
@@ -112,16 +112,19 @@ body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direc
 
 <script src="https://unpkg.com"></script>
 <script type="module">
-const h = "https://";
-const fb = h + "www.gstatic." + "com/firebasejs/10.8.0/";
+const proto = "https://";
+const fb = proto + "https://gstatic.com";
+const osmTiles = proto + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const nomBase = proto + "nominatim.openstreetmap.org/";
+
 const { initializeApp } = await import(fb + "firebase-app.js");
 const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import(fb + "firebase-firestore.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-  authDomain: "taxi-pnr.firebaseapp." + "com",
+  authDomain: "https://firebaseapp.com",
   projectId: "taxi-pnr",
-  storageBucket: "taxi-pnr.firebasestorage." + "app",
+  storageBucket: "taxi-pnr.firebasestorage.app",
   messagingSenderId: "965343805815",
   appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
 };
@@ -130,7 +133,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const map = L.map('map').setView([46.8315, 29.4711], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+L.tileLayer(osmTiles, {
   maxZoom: 19,
   attribution: '© OpenStreetMap'
 }).addTo(map);
@@ -146,9 +149,7 @@ let activeOrderId = localStorage.getItem('activeOrderId') || null;
 
 document.getElementById('phone').value = localStorage.getItem('clientPhone') || '';
 
-// Мгновенные подсказки по всем городам, сёлам и основным улицам ПМР
 const pmrPlaces = [
-  // Города и крупные сёла ПМР
   { name: "Бендеры (Центр)", lat: 46.8265, lng: 29.4775 },
   { name: "Тирасполь (Центр)", lat: 46.8365, lng: 29.6120 },
   { name: "Рыбница (Центр)", lat: 47.7680, lng: 29.0100 },
@@ -164,19 +165,16 @@ const pmrPlaces = [
   { name: "с. Ближний Хутор", lat: 46.8720, lng: 29.6350 },
   { name: "с. Протягайловка", lat: 46.8450, lng: 29.4350 },
   { name: "с. Гыска", lat: 46.8080, lng: 29.4320 },
-  { name: "п. Первомайск", lat: 46.7320, lng: 29.9610 },
-  { name: "п. Красное", lat: 46.6450, lng: 29.8320 },
-  { name: "с. Чобручи", lat: 46.6780, lng: 29.7450 },
-  { name: "с. Коротное", lat: 46.6320, lng: 29.8650 },
-  { name: "с. Незавертайловка", lat: 46.6050, lng: 29.9250 },
-  { name: "с. Малаешты", lat: 46.9820, lng: 29.5450 },
-  { name: "с. Ташлык", lat: 47.0650, lng: 29.3850 },
-  { name: "с. Бутор", lat: 47.0320, lng: 29.4150 },
-  { name: "с. Спея", lat: 47.0050, lng: 29.3020 },
-  { name: "п. Маяк", lat: 47.2380, lng: 29.3850 },
-  { name: "с. Дзержинское", lat: 47.2250, lng: 29.1850 },
-  { name: "с. Воронково", lat: 47.6950, lng: 29.1150 },
-  { name: "с. Ержово", lat: 47.8050, lng: 29.0150 },
-  { name: "с. Хрустовая", lat: 48.0950, lng: 28.7050 },
-  { name: "с. Рашков", lat: 47.9450, lng: 28.8350 },
-  // Популярные улицы Бендер и Тирасполя
+  { name: "Бендеры, ул. Кирова", lat: 46.8268, lng: 29.4785 },
+  { name: "Бендеры, ул. Ленина", lat: 46.8252, lng: 29.4760 },
+  { name: "Бендеры, ул. Суворова", lat: 46.8240, lng: 29.4810 },
+  { name: "Бендеры, ул. Котовского", lat: 46.8225, lng: 29.4795 },
+  { name: "Бендеры, ул. Советская", lat: 46.8275, lng: 29.4802 },
+  { name: "Бендеры, ул. Лазо", lat: 46.8260, lng: 29.4740 },
+  { name: "Бендеры, ул. Гагарина", lat: 46.8285, lng: 29.4825 },
+  { name: "Бендеры, ул. Кишинёвская", lat: 46.8390, lng: 29.4610 },
+  { name: "Бендеры, ул. Мацнева", lat: 46.8435, lng: 29.4545 },
+  { name: "Бендеры, ул. Ермакова (БАМ)", lat: 46.8420, lng: 29.4550 },
+  { name: "Бендеры, ул. 40 лет Победы (БАМ)", lat: 46.8455, lng: 29.4520 },
+  { name: "Бендеры, ул. Коммунистическая", lat: 46.8295, lng: 29.4735 },
+  { name: "Бендеры, ул. Ткаченко", lat: 46.8310, lng: 29.4830 },
