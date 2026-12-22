@@ -13,10 +13,8 @@
     .header h1 { font-size: 18px; font-weight: 700; }
     .status-badge { background: #065f46; color: #34d399; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #059669; }
     .status-badge.offline { background: #7f1d1d; color: #fca5a5; border-color: #dc2626; }
-    .controls { padding: 12px 16px; display: flex; gap: 10px; }
-    .btn-small { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #374151; background: #1f2937; color: #d1d5db; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .container { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
-    .empty-state { text-align: center; padding: 50px 20px; color: #9ca3af; background: #1f2937; border-radius: 16px; margin-top: 10px; }
+    .container { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .empty-state { text-align: center; padding: 50px 20px; color: #9ca3af; background: #1f2937; border-radius: 16px; }
     .order-card { background: #1f2937; border-radius: 16px; padding: 16px; border: 1px solid #374151; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
     .order-card.active { border: 2px solid #10b981; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #374151; }
@@ -27,7 +25,7 @@
     .dot-a { background: #374151; color: #fff; }
     .dot-b { background: #10b981; color: #fff; }
     .addr-text { font-size: 15px; font-weight: 600; line-height: 1.3; }
-    .comment-text { font-size: 13px; color: #9ca3af; margin-top: 2px; }
+    .comment-text { font-size: 13px; color: #fbbf24; margin-top: 6px; background: #111827; padding: 6px 10px; border-radius: 8px; }
     .meta-row { display: flex; justify-content: space-between; font-size: 13px; color: #9ca3af; margin: 12px 0; background: #111827; padding: 8px 12px; border-radius: 10px; }
     .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block; }
@@ -42,23 +40,33 @@
 
   <div class="header">
     <h1>🚖 Диспетчер ПМР</h1>
-    <button id="statusBtn" class="status-badge" onclick="toggleOnline()">● На линии</button>
-  </div>
-
-  <div class="controls">
-    <button class="btn-small" onclick="fetchOrders()">🔄 Обновить</button>
-    <button class="btn-small" onclick="addTestOrder()">➕ Тестовый заказ</button>
+    <button id="statusBtn" class="status-badge">● На линии</button>
   </div>
 
   <div class="container" id="ordersList">
-    <div class="empty-state">Загрузка заказов...</div>
+    <div class="empty-state">Подключение к заказам...</div>
   </div>
 
-  <script>
-    const DB_URL = "https://firebasedatabase.app";
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcAqrS_f7v59MMB-hzDtFmEPFWiVn0MEs",
+      authDomain: "taxi-pmr-75faf.firebaseapp.com",
+      databaseURL: "https://taxi-pmr-75faf-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "taxi-pmr-75faf",
+      storageBucket: "taxi-pmr-75faf.firebasestorage.app",
+      messagingSenderId: "11567797539",
+      appId: "1:11567797539:web:65bb5cff6938547ddae896",
+      measurementId: "G-6HFPQ4967B"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
     let isOnline = true;
-    let lastKnownIds = new Set();
+    let knownIds = new Set();
     let firstLoad = true;
 
     function playBeep() {
@@ -69,147 +77,102 @@
         osc.frequency.setValueAtTime(880, ctx.currentTime);
         osc.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.35);
+        osc.stop(ctx.currentTime + 0.4);
       } catch (e) {}
     }
 
-    function toggleOnline() {
+    document.getElementById('statusBtn').onclick = () => {
       isOnline = !isOnline;
       const btn = document.getElementById('statusBtn');
       btn.textContent = isOnline ? '● На линии' : '○ Не на линии';
       btn.classList.toggle('offline', !isOnline);
-      fetchOrders();
-    }
+    };
 
-    async function fetchOrders() {
+    window.acceptOrder = async (id) => {
+      await updateDoc(doc(db, "comenzi", id), {
+        status: "acceptata",
+        soferInfo: "Автомобиль выехал"
+      });
+    };
+
+    window.completeOrder = async (id) => {
+      if (!confirm('Завершить и закрыть заказ?')) return;
+      await deleteDoc(doc(db, "comenzi", id));
+    };
+
+    window.openNav = (addr) => {
+  window.open('https://yandex.ru/maps/?text=' + encodeURIComponent(addr), '_blank');
+};
+
+
+    
+
+    onSnapshot(collection(db, "comenzi"), (snapshot) => {
       const list = document.getElementById('ordersList');
       if (!isOnline) {
-        list.innerHTML = '<div class="empty-state">Вы не на линии. Нажмите кнопку сверху, чтобы принимать заказы.</div>';
+        list.innerHTML = '<div class="empty-state">Вы не на линии.</div>';
         return;
       }
 
-      try {
-        const res = await fetch(`${DB_URL}/orders.json`);
-        const data = await res.json();
+      const orders = [];
+      snapshot.forEach((docSnap) => {
+        orders.push({ id: docSnap.id, ...docSnap.data() });
+      });
 
-        if (!data) {
-          list.innerHTML = '<div class="empty-state">Активных заказов пока нет.</div>';
-          lastKnownIds.clear();
-          firstLoad = false;
-          return;
-        }
-
-        const orders = Object.entries(data)
-          .map(([key, val]) => ({ firebaseKey: key, ...val }))
-          .reverse();
-
-        const newIds = new Set(orders.map(o => o.firebaseKey));
-        if (!firstLoad) {
-          for (let id of newIds) {
-            if (!lastKnownIds.has(id)) {
-              playBeep();
-              break;
-            }
-          }
-        }
-        lastKnownIds = newIds;
+      if (!orders.length) {
+        list.innerHTML = '<div class="empty-state">Активных заказов пока нет.<br>Сделайте заказ на сайте клиента — он появится здесь мгновенно.</div>';
+        knownIds.clear();
         firstLoad = false;
-
-        renderOrders(orders);
-      } catch (err) {
-        list.innerHTML = '<div class="empty-state">Ошибка подключения к базе данных.</div>';
+        return;
       }
-    }
 
-    async function acceptOrder(firebaseKey) {
-      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'accepted' })
-      });
-      fetchOrders();
-    }
+      if (!firstLoad) {
+        for (let o of orders) {
+          if (!knownIds.has(o.id)) { playBeep(); break; }
+        }
+      }
+      knownIds = new Set(orders.map(o => o.id));
+      firstLoad = false;
 
-    async function completeOrder(firebaseKey) {
-      if (!confirm('Завершить и удалить заказ?')) return;
-      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
-        method: 'DELETE'
-      });
-      fetchOrders();
-    }
-
-    async function addTestOrder() {
-      await fetch(`${DB_URL}/orders.json`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: 'улица Мацнева, 1 (Бендеры)',
-          fromComment: 'Подъезд 2',
-          to: 'ТЦ Шериф, ул. Ленина (Бендеры)',
-          toComment: '',
-          phone: '077631234',
-          tariff: 'Такси',
-          payment: 'Наличные',
-          price: 26,
-          status: 'new',
-          time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-        })
-      });
-      fetchOrders();
-    }
-
-    function openYandexNav(address) {
-      const query = encodeURIComponent(address);
-      window.open(`https://yandex.ru{query}`, '_blank');
-    }
-
-    function renderOrders(orders) {
-      const list = document.getElementById('ordersList');
-      list.innerHTML = orders.map(order => {
-        const isAccepted = order.status === 'accepted';
+      list.innerHTML = orders.map(o => {
+        const isAccepted = o.status === 'acceptata';
         return `
           <div class="order-card ${isAccepted ? 'active' : ''}">
             <div class="card-top">
-              <span class="tariff-tag">${order.tariff || 'Такси'} • ${order.payment || 'Наличные'}</span>
-              <span class="price-tag">${order.price || '—'} ₽</span>
+              <span class="tariff-tag">${o.serviciu || 'Такси'} • ${o.plata || 'Наличные'}</span>
+              <span class="price-tag">${o.pret || '—'} ₽</span>
             </div>
             <div class="route-row">
               <div class="dot dot-a">1</div>
-              <div>
-                <div class="addr-text">${order.from || 'Адрес не указан'}</div>
-                ${order.fromComment ? `<div class="comment-text">${order.fromComment}</div>` : ''}
-              </div>
+              <div class="addr-text">${o.punctA || 'Не указано'}</div>
             </div>
             <div class="route-row">
               <div class="dot dot-b">2</div>
-              <div>
-                <div class="addr-text">${order.to || 'Куда едем не указано'}</div>
-                ${order.toComment ? `<div class="comment-text">${order.toComment}</div>` : ''}
-              </div>
+              <div class="addr-text">${o.punctB || 'Не указано'}</div>
             </div>
+            ${o.detalii ? `<div class="comment-text">💬 ${o.detalii}</div>` : ''}
             <div class="meta-row">
-              <span>📞 ${order.phone || 'Без телефона'}</span>
-              <span>🕒 ${order.time || 'Сейчас'}</span>
+              <span>📞 ${o.telefon || 'Без номера'}</span>
+              <span>${isAccepted ? '🟢 В работе' : '🟡 Новый заказ'}</span>
             </div>
             <div class="actions">
               ${!isAccepted ? `
-                <button class="btn btn-accept" onclick="acceptOrder('${order.firebaseKey}')">✅ Принять заказ</button>
+                <button class="btn btn-accept" onclick="acceptOrder('${o.id}')">✅ Принять заказ</button>
               ` : `
                 <div class="row-2">
-                  <button class="btn btn-nav" onclick="openYandexNav('${(order.from || '').replace(/'/g, "\\'")}')">🧭 К клиенту (А)</button>
-                  <button class="btn btn-nav" onclick="openYandexNav('${(order.to || '').replace(/'/g, "\\'")}')">🏁 В точку (Б)</button>
+                  <button class="btn btn-nav" onclick="openNav('${(o.punctA || '').replace(/'/g, "\\'")}')">🧭 К клиенту (А)</button>
+                  <button class="btn btn-nav" onclick="openNav('${(o.punctB || '').replace(/'/g, "\\'")}')">🏁 В точку (Б)</button>
                 </div>
-                ${order.phone ? `<a class="btn btn-call" href="tel:${order.phone}">📞 Позвонить клиенту</a>` : ''}
-                <button class="btn btn-done" onclick="completeOrder('${order.firebaseKey}')">✔ Завершить поездку</button>
+                ${o.telefon ? `<a class="btn btn-call" href="tel:${o.telefon}">📞 Позвонить клиенту</a>` : ''}
+                <button class="btn btn-done" onclick="completeOrder('${o.id}')">✔ Завершить поездку</button>
               `}
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    setInterval(fetchOrders, 3000);
-    fetchOrders();
+    }, (err) => {
+      document.getElementById('ordersList').innerHTML = `<div class="empty-state">Ошибка Firestore: ${err.message}</div>`;
+    });
   </script>
 </body>
 </html>
