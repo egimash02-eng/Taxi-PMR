@@ -1,301 +1,182 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Такси и Курьер ПМР</title>
-<link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="icons/icon-192.png" />
-<link rel="icon" type="image/png" href="icons/icon-192.png" />
-
-<script>
-(function() {
-var u = ["https://", "unpkg.", "com/", "leaflet@1.9.4/", "dist/"].join("");
-var css = document.createElement("link");
-css.rel = "stylesheet";
-css.href = u + "leaflet.css";
-document.head.appendChild(css);
-
-var js = document.createElement("script");
-js.src = u + "leaflet.js";
-js.onload = function() { initMap(); };
-document.head.appendChild(js);
-})();
-</script>
-
+<link rel="icon" type="image/png" sizes="32x32" href="icons/client-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/client-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/client-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://unpkg.com" />
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body, html { height: 100%; width: 100%; overflow: hidden; background: #121212; color: #fff; }
-#map { height: 48%; width: 100%; z-index: 1; background: #e5e3df; }
-
-.panel {
-position: fixed; bottom: 0; left: 0; right: 0; height: 54%;
-background: #1c1c1e; border-top-left-radius: 20px; border-top-right-radius: 20px;
-padding: 14px 16px; z-index: 1000; overflow-y: auto;
-box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
-}
-.title { font-size: 18px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-.badge { background: #ffcc00; color: #000; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: 800; }
-
-.input-group { margin-bottom: 8px; position: relative; }
-input {
-width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #3a3a3c;
-background: #2c2c2e; color: #fff; font-size: 14px; outline: none;
-}
-input:focus { border-color: #ffcc00; }
-
-.row { display: flex; gap: 8px; margin-bottom: 10px; }
-.card {
-flex: 1; background: #2c2c2e; border: 2px solid transparent; border-radius: 12px;
-padding: 10px; text-align: center; cursor: pointer; transition: 0.2s;
-}
-.card.active { border-color: #ffcc00; background: #383526; }
-.card-title { font-weight: 700; font-size: 14px; }
-.card-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
-
-.pay-row { display: flex; gap: 8px; margin-bottom: 10px; }
-.pay-btn {
-flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #3a3a3c;
-background: #2c2c2e; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.pay-btn.active { background: #28a745; border-color: #28a745; color: #fff; }
-
-.klever-box {
-display: none; background: #2b2718; border: 1px solid #ffcc00;
-border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
-}
-.klever-top { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-.copy-btn {
-background: #ffcc00; color: #000; border: none; padding: 5px 10px;
-border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;
-}
-
-.price-box {
-display: flex; justify-content: space-between; align-items: center;
-background: #252528; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px;
-}
-.price-val { font-size: 20px; font-weight: 800; color: #ffcc00; }
-
-.order-btn {
-width: 100%; padding: 14px; border: none; border-radius: 12px;
-background: #ffcc00; color: #000; font-size: 16px; font-weight: 800;
-cursor: pointer; text-transform: uppercase;
-}
-.order-btn:active { transform: scale(0.98); }
-
-.hint { font-size: 11px; color: #8e8e93; text-align: center; margin-top: 6px; }
-.status-msg {
-display: none; background: #1e4620; color: #a3f7a8; padding: 10px;
-border-radius: 10px; text-align: center; font-size: 13px; margin-top: 8px; font-weight: 600;
-}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0;background:#121212;color:#f2f2f2;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#map{flex:1;width:100%;min-height:180px;z-index:1;background:#1e1e1e}
+.gps-float{position:absolute;top:14px;right:14px;z-index:1000;background:#1e1e1e;color:#ffcc00;border:1.5px solid #333;border-radius:50%;width:44px;height:44px;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.panel{background:#181818;border-top:1px solid #2e2e2e;border-radius:22px 22px 0 0;padding:16px;margin-top:-16px;z-index:1000;box-shadow:0 -4px 24px rgba(0,0,0,.75);max-height:74vh;overflow-y:auto}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.brand{font-weight:800;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:6px}
+.city-badge{background:#ffcc00;color:#111;font-weight:800;font-size:0.75rem;padding:5px 10px;border-radius:999px}
+.input-wrap{position:relative;margin-bottom:10px}
+.input-wrap input{width:100%;padding:13px 42px 13px 14px;border-radius:12px;border:1.5px solid #2e2e2e;background:#222;color:#fff;font-size:0.95rem}
+.input-wrap input:focus{outline:none;border-color:#ffcc00;background:#262626}
+.input-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#ffcc00;font-size:1.1rem;cursor:pointer;padding:4px}
+.suggestions{position:absolute;left:0;right:0;top:100%;background:#252528;border:1px solid #3c3c40;border-radius:12px;margin-top:4px;max-height:210px;overflow-y:auto;z-index:2000;box-shadow:0 8px 20px rgba(0,0,0,.8);display:none}
+.suggestion-item{padding:11px 14px;border-bottom:1px solid #323236;font-size:0.9rem;color:#f2f2f2;cursor:pointer}
+.suggestion-item:last-child{border-bottom:none}
+.suggestion-item:active,.suggestion-item:hover{background:#333338;color:#ffcc00}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.opt-card{background:#222;border:1.5px solid #333;border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
+.opt-card.active{border-color:#ffcc00;background:rgba(255,204,0,.1)}
+.opt-title{font-weight:800;font-size:0.95rem;color:#fff}
+.opt-sub{font-size:0.78rem;color:#aaa;margin-top:2px}
+.pay-btn{background:#222;border:1.5px solid #333;border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:0.9rem;color:#ccc;cursor:pointer}
+.pay-btn.active{background:#238636;border-color:#2ea043;color:#fff}
+.summary{background:#222;border:1px solid #2e2e2e;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.price-big{font-size:1.5rem;font-weight:800;color:#ffcc00}
+.btn-submit{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,#ffd60a,#ffb703);color:#111;font-weight:800;font-size:1.05rem;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 16px rgba(255,204,0,.3)}
+.btn-submit:disabled{opacity:.5}
+.hint{text-align:center;font-size:0.78rem;color:#888;margin-top:8px}
+.status-box{background:#1e2a22;border:1px solid #2ecc71;padding:16px;border-radius:14px;text-align:center}
+.btn-cancel{margin-top:12px;padding:11px;width:100%;border-radius:10px;border:none;background:#e74c3c;color:#fff;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
 
 <div id="map"></div>
+<button class="gps-float" onclick="locateUser(true)" title="Моё местоположение">🎯</button>
 
 <div class="panel">
-<div class="title">
-<span>🚕 Такси и Курьер ПМР</span>
-<span class="badge">Бендеры / Тирасполь</span>
+  <div class="top-bar">
+    <div class="brand">🚖 Такси и Курьер ПМР</div>
+    <div class="city-badge">Весь ПМР</div>
+  </div>
+
+  <div id="order-form">
+    <div class="input-wrap">
+      <input type="text" id="pickup" placeholder="Откуда? (город, улица, дом или GPS)" autocomplete="off">
+      <button class="input-icon" onclick="locateUser(true)" title="Определить мою локацию">📍</button>
+      <div class="suggestions" id="sug-pickup"></div>
+    </div>
+
+    <div class="input-wrap">
+      <input type="text" id="dest" placeholder="Куда едем? (напр.: Кирова 15, Тирасполь...)" autocomplete="off">
+      <button class="input-icon" onclick="setPickMode('B')" title="Указать на карте">🏁</button>
+      <div class="suggestions" id="sug-dest"></div>
+    </div>
+
+    <div class="input-wrap">
+      <input type="tel" id="phone" placeholder="Ваш номер телефона (напр.: 0777...)">
+    </div>
+
+    <div class="grid-2">
+      <div class="opt-card active" id="srv-taxi" onclick="setService('Taxi')">
+        <div class="opt-title">🚕 Такси</div>
+        <div class="opt-sub">16 ₽ + 5 ₽/км</div>
+      </div>
+      <div class="opt-card" id="srv-curier" onclick="setService('Curier')">
+        <div class="opt-title">📦 Курьер</div>
+        <div class="opt-sub">20 ₽ + 6 ₽/км</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="pay-btn active" id="pay-cash" onclick="setPayment('Numerar')">💵 Наличные</div>
+      <div class="pay-btn" id="pay-card" onclick="setPayment('Card')">📱 Клевер / АПБ</div>
+    </div>
+
+    <div class="summary">
+      <div>
+        <div style="font-weight:700;font-size:0.9rem" id="dist-text">Расстояние: 0.0 км</div>
+        <div style="font-size:0.78rem;color:#999" id="route-hint">Укажите точки А и Б</div>
+      </div>
+      <div class="price-big" id="price-text">16 ₽</div>
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="sendOrder()">ЗАКАЗАТЬ СЕЙЧАС</button>
+    <div class="hint">Введите город и улицу (любой населённый пункт ПМР)</div>
+  </div>
+
+  <div id="active-status" style="display:none">
+    <div class="status-box">
+      <div id="status-title" style="font-weight:800;font-size:1.1rem;color:#ffcc00">⏳ Поиск водителя...</div>
+      <div id="status-desc" style="margin-top:6px;font-size:0.95rem;color:#ddd">Заказ отправлен диспетчеру.</div>
+      <button class="btn-cancel" onclick="cancelOrder()">Отменить заказ</button>
+    </div>
+  </div>
 </div>
 
-<div class="input-group">
-<input type="text" id="fromInput" placeholder="Откуда? (нажмите на карту или введите адрес)" onchange="geocodeRoute()" />
-</div>
-<div class="input-group">
-<input type="text" id="toInput" placeholder="Куда едем? (нажмите на карту или введите адрес)" onchange="geocodeRoute()" />
-</div>
-<div class="input-group">
-<input type="tel" id="phoneInput" placeholder="Ваш номер телефона (напр.: 0777...)" />
-</div>
+<script src="https://unpkg.com"></script>
+<script type="module">
+const h = "https://";
+const fb = h + "www.gstatic." + "com/firebasejs/10.8.0/";
+const { initializeApp } = await import(fb + "firebase-app.js");
+const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import(fb + "firebase-firestore.js");
 
-<div class="row">
-<div class="card active" id="tariffTaxi" onclick="selectTariff('taxi')">
-<div class="card-title">🚕 Такси</div>
-<div class="card-sub">16 ₽ + 5 ₽/км</div>
-</div>
-<div class="card" id="tariffCourier" onclick="selectTariff('courier')">
-<div class="card-title">📦 Курьер</div>
-<div class="card-sub">20 ₽ + 6 ₽/км</div>
-</div>
-</div>
+const firebaseConfig = {
+  apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
+  authDomain: "taxi-pnr.firebaseapp." + "com",
+  projectId: "taxi-pnr",
+  storageBucket: "taxi-pnr.firebasestorage." + "app",
+  messagingSenderId: "965343805815",
+  appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
+};
 
-<div class="pay-row">
-<button type="button" class="pay-btn active" id="payCash" onclick="selectPay('Наличные')">💵 Наличные</button>
-<button type="button" class="pay-btn" id="payKlever" onclick="selectPay('Клевер / АПБ')">📱 Клевер / АПБ</button>
-</div>
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-<div class="klever-box" id="kleverBox">
-<div style="color:#ffcc00; font-weight:700;">Перевод по Клевер (АПБ):</div>
-<div class="klever-top">
-<span id="kleverPhoneText" style="font-size:15px; font-weight:800;">+373 777 XX XXX</span>
-<button type="button" class="copy-btn" onclick="copyKlever()">Скопировать</button>
-</div>
-<div style="font-size:11px; color:#ccc; margin-top:4px;">Оплатите водителю или переведите по номеру выше</div>
-</div>
+const map = L.map('map').setView([46.8315, 29.4711], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© OpenStreetMap'
+}).addTo(map);
 
-<div class="price-box">
-<div>
-<div style="font-size:12px; color:#aaa;">Расстояние: <strong id="distText" style="color:#fff;">0.0 км</strong></div>
-<div style="font-size:11px; color:#888;" id="routeHint">Нажмите на карту для точек А и Б</div>
-</div>
-<div class="price-val" id="priceText">16 ₽</div>
-</div>
-
-<button type="button" class="order-btn" onclick="submitOrder()">Заказать сейчас</button>
-<div class="status-msg" id="statusMsg">✅ Заказ отправлен водителям!</div>
-<div class="hint">Совет: Коснитесь карты или введите город/улицу</div>
-</div>
-
-<script>
-const KLEVER_PHONE = "+37377631234";
-document.getElementById('kleverPhoneText').innerText = KLEVER_PHONE;
-
-let map, markerA = null, markerB = null, routeLine = null, clickStep = 0;
-let currentTariff = 'taxi';
-let currentPay = 'Наличные';
-let currentDistance = 0;
+let pointA = null, pointB = null;
+let markerA = null, markerB = null, routeLine = null, userCircle = null;
+let pickMode = 'B';
+let service = 'Taxi';
+let payment = 'Numerar';
+let currentDistKm = 0;
 let currentPrice = 16;
+let activeOrderId = localStorage.getItem('activeOrderId') || null;
 
-function initMap() {
-map = L.map('map').setView([46.825, 29.475], 13);
-var tileUrl = ["https://{s}.tile.", "openstreetmap.", "org/{z}/{x}/{y}.png"].join("");
-L.tileLayer(tileUrl, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+document.getElementById('phone').value = localStorage.getItem('clientPhone') || '';
 
-map.on('click', function(e) {
-const lat = e.latlng.lat.toFixed(5);
-const lng = e.latlng.lng.toFixed(5);
-
-if (clickStep === 0) {
-setPointA(e.latlng, "Точка А (" + lat + ", " + lng + ")");
-document.getElementById('toInput').value = '';
-clickStep = 1;
-} else {
-setPointB(e.latlng, "Точка Б (" + lat + ", " + lng + ")");
-clickStep = 0;
-}
-});
-}
-
-function setPointA(latlng, label) {
-if (!map) return;
-if (markerA) map.removeLayer(markerA);
-if (markerB) map.removeLayer(markerB);
-if (routeLine) map.removeLayer(routeLine);
-markerA = L.marker(latlng).addTo(map).bindPopup("Откуда (А)").openPopup();
-document.getElementById('fromInput').value = label;
-currentDistance = 0;
-recalculatePrice();
-}
-
-function setPointB(latlng, label) {
-if (!map || !markerA) return;
-if (markerB) map.removeLayer(markerB);
-markerB = L.marker(latlng).addTo(map).bindPopup("Куда (Б)").openPopup();
-document.getElementById('toInput').value = label;
-
-if (routeLine) map.removeLayer(routeLine);
-routeLine = L.polyline([markerA.getLatLng(), markerB.getLatLng()], { color: '#ffcc00', weight: 5 }).addTo(map);
-map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
-
-const meters = markerA.getLatLng().distanceTo(markerB.getLatLng());
-currentDistance = (meters / 1000) * 1.25;
-recalculatePrice();
-}
-
-async function geocodeRoute() {
-const fromVal = document.getElementById('fromInput').value.trim();
-const toVal = document.getElementById('toInput').value.trim();
-if (!fromVal || !toVal || !map) return;
-
-document.getElementById('routeHint').innerText = "Расчёт маршрута...";
-var nomUrl = ["https://nominatim.", "openstreetmap.", "org/search?format=json&q="].join("");
-try {
-const resA = await fetch(nomUrl + encodeURIComponent(fromVal));
-const dataA = await resA.json();
-const resB = await fetch(nomUrl + encodeURIComponent(toVal));
-const dataB = await resB.json();
-
-if (dataA.length > 0 && dataB.length > 0) {
-const latlngA = L.latLng(parseFloat(dataA[0].lat), parseFloat(dataA[0].lon));
-const latlngB = L.latLng(parseFloat(dataB[0].lat), parseFloat(dataB[0].lon));
-setPointA(latlngA, fromVal);
-setPointB(latlngB, toVal);
-document.getElementById('routeHint').innerText = "Маршрут построен";
-} else {
-document.getElementById('routeHint').innerText = "Адрес не найден, укажите на карте";
-}
-} catch (err) {
-document.getElementById('routeHint').innerText = "Нажмите на карту для точек А и Б";
-}
-}
-
-    function selectTariff(type) {
-      currentTariff = type;
-      document.getElementById('tariffTaxi').classList.toggle('active', type === 'taxi');
-      document.getElementById('tariffCourier').classList.toggle('active', type === 'courier');
-      recalculatePrice();
-    }
-
-    function selectPay(method) {
-      currentPay = method;
-      document.getElementById('payCash').classList.toggle('active', method === 'Наличные');
-      document.getElementById('payKlever').classList.toggle('active', method === 'Клевер / АПБ');
-      document.getElementById('kleverBox').style.display = (method === 'Клевер / АПБ') ? 'block' : 'none';
-    }
-
-    function copyKlever() {
-      navigator.clipboard.writeText(KLEVER_PHONE).then(() => {
-        alert("Номер скопирован: " + KLEVER_PHONE);
-      });
-    }
-
-    function recalculatePrice() {
-      const base = currentTariff === 'taxi' ? 16 : 20;
-      const perKm = currentTariff === 'taxi' ? 5 : 6;
-      currentPrice = Math.round(base + (currentDistance * perKm));
-
-      document.getElementById('distText').innerText = currentDistance.toFixed(1) + ' км';
-      document.getElementById('priceText').innerText = currentPrice + ' ₽';
-    }
-
-    function submitOrder() {
-      const from = document.getElementById('fromInput').value.trim();
-      const to = document.getElementById('toInput').value.trim();
-      const phone = document.getElementById('phoneInput').value.trim();
-
-      if (!from || !to) {
-        alert("Пожалуйста, укажите адрес отправления и назначения.");
-        return;
-      }
-      if (!phone) {
-        alert("Пожалуйста, введите ваш номер телефона.");
-        return;
-      }
-
-      const order = {
-        id: Date.now(),
-        service: currentTariff === 'taxi' ? 'Такси' : 'Курьер',
-        from: from,
-        to: to,
-        phone: phone,
-        payment: currentPay,
-        distance: currentDistance.toFixed(1) + ' км',
-        price: currentPrice + ' ₽',
-        status: 'Новый',
-        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-      };
-
-      const existing = JSON.parse(localStorage.getItem('pmr_orders') || '[]');
-      existing.unshift(order);
-      localStorage.setItem('pmr_orders', JSON.stringify(existing));
-
-      const msg = document.getElementById('statusMsg');
-      msg.style.display = 'block';
-      setTimeout(() => { msg.style.display = 'none'; }, 5000);
-    }
-  </script>
-</body>
-</html>
-
+// Мгновенные подсказки по всем городам, сёлам и основным улицам ПМР
+const pmrPlaces = [
+  // Города и крупные сёла ПМР
+  { name: "Бендеры (Центр)", lat: 46.8265, lng: 29.4775 },
+  { name: "Тирасполь (Центр)", lat: 46.8365, lng: 29.6120 },
+  { name: "Рыбница (Центр)", lat: 47.7680, lng: 29.0100 },
+  { name: "Дубоссары (Центр)", lat: 47.2650, lng: 29.1550 },
+  { name: "Слободзея (Центр)", lat: 46.7290, lng: 29.7040 },
+  { name: "Григориополь (Центр)", lat: 47.1500, lng: 29.2960 },
+  { name: "Каменка (Центр)", lat: 48.0320, lng: 28.6980 },
+  { name: "Днестровск (Центр)", lat: 46.6180, lng: 29.9130 },
+  { name: "с. Парканы", lat: 46.8385, lng: 29.5180 },
+  { name: "с. Суклея", lat: 46.8150, lng: 29.6650 },
+  { name: "с. Терновка", lat: 46.8210, lng: 29.5550 },
+  { name: "с. Кицканы", lat: 46.7840, lng: 29.6140 },
+  { name: "с. Ближний Хутор", lat: 46.8720, lng: 29.6350 },
+  { name: "с. Протягайловка", lat: 46.8450, lng: 29.4350 },
+  { name: "с. Гыска", lat: 46.8080, lng: 29.4320 },
+  { name: "п. Первомайск", lat: 46.7320, lng: 29.9610 },
+  { name: "п. Красное", lat: 46.6450, lng: 29.8320 },
+  { name: "с. Чобручи", lat: 46.6780, lng: 29.7450 },
+  { name: "с. Коротное", lat: 46.6320, lng: 29.8650 },
+  { name: "с. Незавертайловка", lat: 46.6050, lng: 29.9250 },
+  { name: "с. Малаешты", lat: 46.9820, lng: 29.5450 },
+  { name: "с. Ташлык", lat: 47.0650, lng: 29.3850 },
+  { name: "с. Бутор", lat: 47.0320, lng: 29.4150 },
+  { name: "с. Спея", lat: 47.0050, lng: 29.3020 },
+  { name: "п. Маяк", lat: 47.2380, lng: 29.3850 },
+  { name: "с. Дзержинское", lat: 47.2250, lng: 29.1850 },
+  { name: "с. Воронково", lat: 47.6950, lng: 29.1150 },
+  { name: "с. Ержово", lat: 47.8050, lng: 29.0150 },
+  { name: "с. Хрустовая", lat: 48.0950, lng: 28.7050 },
+  { name: "с. Рашков", lat: 47.9450, lng: 28.8350 },
+  // Популярные улицы Бендер и Тирасполя
