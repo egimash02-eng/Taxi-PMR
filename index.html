@@ -390,7 +390,16 @@
         document.getElementById('btnLabel').textContent = 'Отправка...';
 
         try {
+                      
           const docRef = await addDoc(collection(db, "comenzi"), {
+                 
+       punctA: from,
+       punctB: to,
+       telefon: phone,
+       serviciu: selectedTariff.name,
+       pret: `${currentPrice} Руб.`,
+       detalii: `${time} • ${payment} (${distanceKm.toFixed(1)} км)`,
+       
             from, to, phone, tariff: selectedTariff.name, time, payment,
             price: currentPrice, distance: distanceKm.toFixed(1),
             status: "pending", createdAt: serverTimestamp()
