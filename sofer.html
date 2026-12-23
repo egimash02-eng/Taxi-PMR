@@ -209,7 +209,8 @@
                   </div>
                                 </div>
             ` : `
-              <a class="btn-nav" style="display:block; text-align:center; text-decoration:none;" target="_blank" href="https://yandex.ru{encodeURIComponent(o.punctA || '')}~${encodeURIComponent(o.punctB || '')}&rtt=auto">🗺️ Навигатор</a>
+              <a class="btn-nav" style="display:block; text-align:center; text-decoration:none;" target="_blank" href="https://yandex.ru/maps/?rtext=$
+{encodeURIComponent(o.punctA || '')}~${encodeURIComponent(o.punctB || '')}&rtt=auto">🗺️ Навигатор</a>
 
               <button class="btn-done" onclick="finishOrder('${o.id}')">✅ Завершить</button>
             `}
