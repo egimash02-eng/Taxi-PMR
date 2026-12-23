@@ -72,7 +72,8 @@
   </div>
 
   <script type="module">
-    const fbBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+    const fbBase = atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==');
+
     const { initializeApp } = await import(fbBase + "firebase-app.js");
     const { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } = await import(fbBase + "firebase-firestore.js");
 
