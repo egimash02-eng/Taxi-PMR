@@ -295,6 +295,8 @@
 
         window.acceptOrder = async () => {
             if (!currentOrderId) return;
+            tripStage = 1;
+
             const model = localStorage.getItem('driver_car_model') || 'Auto Taxi';
             const plate = localStorage.getItem('driver_car_plate') || '';
 
@@ -304,7 +306,7 @@
                 soferMasina: (model + ' ' + plate).trim()
             });
 
-            tripStage = 1;
+            
             document.getElementById('etaBlock').style.display = 'none';
             document.getElementById('newOrderActions').style.display = 'none';
             document.getElementById('activeTripActions').style.display = 'flex';
