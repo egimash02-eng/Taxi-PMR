@@ -404,9 +404,9 @@
           onSnapshot(doc(db, "comenzi", docRef.id), (snap) => {
             if (!snap.exists()) return;
             const d = snap.data();
-            if (d.status === 'accepted') {
+            if (d.status === 'acceptata') {
               document.getElementById('statusTitle').textContent = '✅ Водитель принял заказ!';
-              document.getElementById('statusDriver').innerHTML = `<strong>Авто:</strong> ${d.carModel || 'Уточняется'}<br><strong>Госномер:</strong> ${d.carPlate || '—'}<br><strong>Прибудет через:</strong> ${d.eta || '5'} мин.`;
+              document.getElementById('statusDriver').innerHTML = `<strong>Авто:</strong> ${d.carModel || 'Уточняется'}<br><strong>Госномер:</strong> ${d.carNumber || '—'}<br><strong>Прибудет через:</strong> ${d.eta || '5'} мин.`;
             } else if (d.status === 'cancelled') resetForm();
           });
         } catch (err) {
