@@ -1,215 +1,434 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Такси ПМР</title>
+  <script>
+    const lCss = document.createElement('link');
+    lCss.rel = 'stylesheet';
+    lCss.href = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz');
+
+    document.head.appendChild(lCss);
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body, html { height: 100%; width: 100%; overflow: hidden; background: #141c24; }
-    #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; background: #1c2530; }
-    .top-bar { position: absolute; top: 15px; left: 15px; right: 15px; z-index: 10; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-    .top-title { color: #fff; font-size: 20px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
-    .badge { background: rgba(20, 28, 36, 0.85); color: #2ecc71; border: 1px solid #2ecc71; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
-    .gps-btn { position: absolute; right: 15px; bottom: 375px; z-index: 10; width: 46px; height: 46px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .gps-btn:active { background: #f0f0f0; }
-    .panel { position: absolute; bottom: 0; left: 0; right: 0; z-index: 10; background: #fff; border-radius: 24px 24px 0 0; padding: 14px 20px 22px; box-shadow: 0 -4px 20px rgba(0,0,0,0.25); }
-    .drag-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 12px; }
-    .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; position: relative; }
-    .dot { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .dot-1 { background: #333; }
-    .dot-2 { background: #2ecc71; }
-    .input-wrap { flex: 1; position: relative; }
-    input { width: 100%; border: none; border-bottom: 1px solid #eee; padding: 8px 4px; font-size: 15px; outline: none; }
-    input:focus { border-bottom-color: #2ecc71; }
-    .suggestions { position: absolute; left: 0; right: 0; bottom: 100%; background: #fff; border-radius: 12px; box-shadow: 0 -4px 16px rgba(0,0,0,0.18); max-height: 180px; overflow-y: auto; z-index: 99; display: none; border: 1px solid #eee; margin-bottom: 4px; }
-    .sug-item { padding: 10px 12px; font-size: 14px; border-bottom: 1px solid #f2f2f2; cursor: pointer; }
-    .sug-item:last-child { border-bottom: none; }
-    .sug-item:active { background: #f2fcf6; }
-    .phone-box { background: #f4f5f7; border-radius: 12px; padding: 10px 14px; margin: 10px 0; display: flex; align-items: center; gap: 8px; }
-    .phone-box input { background: transparent; border: none; padding: 0; }
-    .tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .tariff-card { border: 2px solid #eee; border-radius: 14px; padding: 10px 12px; cursor: pointer; transition: 0.2s; }
-    .tariff-card.active { border-color: #2ecc71; background: #f2fcf6; }
-    .t-name { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
-    .t-price { font-size: 13px; color: #666; }
-    .options-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; }
-    select { border: none; font-weight: 600; font-size: 14px; background: transparent; outline: none; }
-    .order-btn { width: 100%; background: #2ecc71; color: #fff; border: none; border-radius: 16px; padding: 15px; font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .order-btn:active { background: #27ae60; }
-    .price-pill { background: rgba(0,0,0,0.15); padding: 4px 12px; border-radius: 12px; }
+    body, html { height: 100%; width: 100%; overflow: hidden; background: #1a222d; }
+
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: #1a222d; color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 16px; z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .header h1 { font-size: 19px; font-weight: 700; }
+    .badge {
+      background: rgba(34, 197, 94, 0.15); color: #22c55e;
+      border: 1px solid #22c55e; padding: 4px 12px; border-radius: 20px;
+      font-size: 13px; font-weight: 600;
+    }
+
+    #map {
+      position: fixed; top: 56px; left: 0; right: 0; bottom: 280px;
+      z-index: 1; background: #242f3e;
+    }
+
+    .pin-btn {
+      position: fixed; right: 16px; bottom: 296px; z-index: 999;
+      width: 48px; height: 48px; border-radius: 50%; background: #fff;
+      border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      font-size: 22px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .pin-btn:active { transform: scale(0.95); }
+
+    .panel {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      max-height: 65vh; overflow-y: auto;
+      background: #fff; border-radius: 20px 20px 0 0;
+      padding: 12px 16px 20px; z-index: 1000;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
+    }
+    .drag-bar {
+      width: 40px; height: 4px; background: #d1d5db;
+      border-radius: 4px; margin: 0 auto 12px;
+    }
+
+    .input-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+    }
+    .num {
+      width: 24px; height: 24px; border-radius: 50%; color: #fff;
+      font-size: 12px; font-weight: 700; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .num-1 { background: #374151; }
+    .num-2 { background: #22c55e; }
+    .input-row input {
+      width: 100%; border: none; outline: none; font-size: 15px;
+      color: #111827; background: transparent;
+    }
+    .mode-indicator {
+      font-size: 11px; color: #22c55e; font-weight: 600;
+      white-space: nowrap; cursor: pointer; padding: 4px 8px;
+      background: #f0fdf4; border-radius: 6px;
+    }
+
+    .phone-box {
+      margin: 10px 0; background: #f3f4f6; border-radius: 12px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .phone-box input {
+      border: none; background: transparent; outline: none;
+      width: 100%; font-size: 15px; color: #111827;
+    }
+
+    .tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .tariff-card {
+      border: 2px solid #e5e7eb; border-radius: 12px; padding: 10px 12px;
+      cursor: pointer; transition: 0.15s; background: #fff;
+    }
+    .tariff-card.active {
+      border-color: #22c55e; background: #f0fdf4;
+    }
+    .tariff-title { font-weight: 700; font-size: 15px; color: #111827; }
+    .tariff-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+    .options-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 10px 0 14px; font-size: 13px;
+    }
+    .opt-label { color: #6b7280; font-size: 11px; display: block; }
+    select {
+      border: none; background: transparent; font-weight: 700;
+      font-size: 14px; color: #111827; outline: none; cursor: pointer;
+    }
+
+    .order-btn {
+      width: 100%; background: #22c55e; color: #fff; border: none;
+      border-radius: 14px; padding: 15px 18px; font-size: 17px;
+      font-weight: 700; display: flex; justify-content: space-between;
+      align-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(34,197,94,0.35);
+    }
+    .order-btn:active { background: #16a34a; }
+    .price-pill {
+      background: rgba(0,0,0,0.18); padding: 4px 10px;
+      border-radius: 8px; font-size: 15px;
+    }
+
+    #statusCard {
+      display: none; background: #f0fdf4; border: 2px solid #22c55e;
+      border-radius: 14px; padding: 14px; margin-top: 10px;
+    }
+    #statusCard h3 { color: #15803d; font-size: 16px; margin-bottom: 6px; }
+    #statusCard p { font-size: 14px; color: #1f2937; margin: 4px 0; }
+    .cancel-btn {
+      margin-top: 10px; width: 100%; padding: 10px; border: none;
+      border-radius: 10px; background: #ef4444; color: #fff; font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <div class="top-title">Моя поездка</div>
+  <div class="header">
+    <h1>Моя поездка</h1>
     <div class="badge">Весь ПМР</div>
   </div>
 
   <div id="map"></div>
-  <button class="gps-btn" onclick="locateUser()" title="Мое местоположение">📍</button>
+  <button class="pin-btn" id="locateBtn" title="Моё местоположение">📍</button>
 
-  <div class="panel">
-    <div class="drag-handle"></div>
-    
-    <div class="input-row">
-      <div class="dot dot-1">1</div>
-      <div class="input-wrap">
-        <div class="suggestions" id="sugFrom"></div>
-        <input type="text" id="fromInput" placeholder="Откуда забрать? (введите адрес или на карту)" oninput="searchAddress(this.value, 'from')" autocomplete="off" />
+  <div class="panel" id="bottomPanel">
+    <div class="drag-bar"></div>
+
+    <div id="orderForm">
+      <div class="input-row">
+        <div class="num num-1">1</div>
+        <input type="text" id="fromInput" placeholder="Откуда забрать? (введите или на карту)">
+        <span class="mode-indicator" id="setFromMap">На карте</span>
       </div>
+
+      <div class="input-row">
+        <div class="num num-2">2</div>
+        <input type="text" id="toInput" placeholder="Куда едем?">
+        <span class="mode-indicator" id="setToMap">На карте</span>
+      </div>
+
+      <div class="phone-box">
+        <span>📞</span>
+        <input type="tel" id="phoneInput" placeholder="Номер телефона (напр.: 0777...)">
+      </div>
+
+      <div class="tariffs">
+        <div class="tariff-card active" id="tariffTaxi" data-base="16" data-km="5" data-name="Такси">
+          <div class="tariff-title">🚕 Такси</div>
+          <div class="tariff-sub">16 ₽ + 5 ₽/км</div>
+        </div>
+        <div class="tariff-card" id="tariffCourier" data-base="20" data-km="6" data-name="Курьер">
+          <div class="tariff-title">📦 Курьер</div>
+          <div class="tariff-sub">20 ₽ + 6 ₽/км</div>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <div>
+          <span class="opt-label">Время подачи</span>
+          <select id="timeSelect">
+            <option value="Ближайшее">Ближайшее</option>
+            <option value="Через 15 мин">Через 15 мин</option>
+            <option value="Через 30 мин">Через 30 мин</option>
+          </select>
+        </div>
+        <div style="text-align: right;">
+          <span class="opt-label">Способ оплаты</span>
+          <select id="paySelect">
+            <option value="Наличные">💵 Наличные</option>
+            <option value="Клевер (АПБ)">📱 Клевер (АПБ)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="order-btn" id="submitOrderBtn">
+        <span id="btnLabel">Вызвать такси</span>
+        <span class="price-pill" id="priceDisplay">16 Руб.</span>
+      </button>
     </div>
 
-    <div class="input-row">
-      <div class="dot dot-2">2</div>
-      <div class="input-wrap">
-        <div class="suggestions" id="sugTo"></div>
-        <input type="text" id="toInput" placeholder="Куда едем?" oninput="searchAddress(this.value, 'to')" autocomplete="off" />
-      </div>
+    <div id="statusCard">
+      <h3 id="statusTitle">🔍 Поиск свободного водителя...</h3>
+      <p id="statusRoute"></p>
+      <p id="statusDriver"></p>
+      <p id="statusPrice"></p>
+      <button class="cancel-btn" id="cancelOrderBtn">Отменить заказ</button>
     </div>
-
-    <div class="phone-box">
-      <span>📞</span>
-      <input type="tel" id="phoneInput" placeholder="Номер телефона (напр.: 0777...)" />
-    </div>
-
-    <div class="tariffs">
-      <div class="tariff-card active" id="tariffTaxi" onclick="setTariff('taxi')">
-        <div class="t-name">🚕 Такси</div>
-        <div class="t-price">16 ₽ + 5 ₽/км</div>
-      </div>
-      <div class="tariff-card" id="tariffCourier" onclick="setTariff('courier')">
-        <div class="t-name">📦 Курьер</div>
-        <div class="t-price">20 ₽ + 6 ₽/км</div>
-      </div>
-    </div>
-
-    <div class="options-row">
-      <div>
-        <div style="color:#888; font-size:11px;">Время подачи</div>
-        <div style="font-weight:600;">Ближайшее</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="color:#888; font-size:11px;">Способ оплаты</div>
-        <select id="paymentSelect">
-          <option value="Наличные">💵 Наличные</option>
-          <option value="Клевер (АПБ)">🍀 Клевер (АПБ)</option>
-        </select>
-      </div>
-    </div>
-
-    <button class="order-btn" onclick="submitOrder()">
-      <span>Вызвать такси</span>
-      <span class="price-pill" id="totalPrice">16 Руб.</span>
-    </button>
   </div>
 
-  <script>
-    const proto = "https:" + "//";
-    const host = "cdnjs." + "cloudflare." + "com/ajax/libs/leaflet/1.9.4/";
-    const cdn = proto + host;
+    <script>
+    const lJs = document.createElement('script');
+    lJs.src = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM=');
+    lJs.onload = async () => {
+      const { initializeApp } = await import(atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw=='));
+      const { getFirestore, collection, addDoc, doc, onSnapshot, updateDoc, serverTimestamp } = await import(atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWZpcmVzdG9yZS5qcw=='));
 
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = cdn + "leaflet.min.css";
-    document.head.appendChild(css);
+      // ⚠️ PUNE AICI apiKey-ul TĂU REAL DIN sofer.html
+      const firebaseConfig = {
+        apiKey: "ВСТАВЬ_СЮДА_СВОЙ_API_KEY",
+        authDomain: "https://firebaseapp.com",
+        projectId: "taxi-pmr-75faf",
+        storageBucket: "https://appspot.com",
+        messagingSenderId: "100000000000",
+        appId: "1:100000000000:web:abcdef123456"
+      };
 
-    const js = document.createElement("script");
-    js.src = cdn + "leaflet.min.js";
-    js.onload = initMap;
-    document.body.appendChild(js);
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
 
-    let map;
-    let markerFrom = null;
-    let markerTo = null;
-    let userMarker = null;
-    let currentTariff = 'taxi';
-    let searchTimer = null;
-
-    function initMap() {
-      map = L.map('map', { zoomControl: false }).setView([46.835, 29.55], 12);
-
-      const tileUrl = 'https://a.basemaps.' + 'cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
-
-      L.tileLayer(tileUrl, {
+      const map = L.map('map', { zoomControl: false }).setView([46.8316, 29.4711], 13);
+      L.tileLayer(atob('aHR0cHM6Ly97c30udGlsZS5vcGVuc3RyZWV0bWFwLm9yZy97en0ve3h9L3t5fS5wbmc='), {
         maxZoom: 19,
-        attribution: 'OpenStreetMap'
+        attribution: '© OpenStreetMap'
       }).addTo(map);
 
-      setTimeout(() => { map.invalidateSize(); }, 300);
-      locateUser(true);
+      setTimeout(() => map.invalidateSize(), 300);
 
-      map.on('click', function(e) {
-        const lat = e.latlng.lat.toFixed(5);
-        const lng = e.latlng.lng.toFixed(5);
+      let fromCoords = null, toCoords = null;
+      let fromMarker = null, toMarker = null, routeLine = null;
+      let activeTarget = 'from';
+      let selectedTariff = { name: 'Такси', base: 16, km: 5 };
+      let currentPrice = 16, distanceKm = 0, activeOrderId = null;
 
-        if (!markerFrom) {
-          setPoint('from', e.latlng.lat, e.latlng.lng, `Точка на карте (${lat}, ${lng})`);
-        } else if (!markerTo) {
-          setPoint('to', e.latlng.lat, e.latlng.lng, `Точка на карте (${lat}, ${lng})`);
-        } else {
-          if (markerTo) map.removeLayer(markerTo);
-          markerTo = null;
-          document.getElementById('toInput').value = '';
-          setPoint('from', e.latlng.lat, e.latlng.lng, `Точка на карте (${lat}, ${lng})`);
-        }
-      });
-    }
+      const nomHost = atob('aHR0cHM6Ly9ub21pbmF0aW0ub3BlbnN0cmVldG1hcC5vcmcv');
+      const osrmHost = atob('aHR0cHM6Ly9yb3V0ZXIucHJvamVjdC1vc3JtLm9yZy8=');
 
-    function locateUser(isAuto = false) {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        function(pos) {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          map.setView([lat, lng], 16);
+      document.getElementById('setFromMap').onclick = () => {
+        activeTarget = 'from';
+        alert('Нажмите на карту, чтобы выбрать точку ОТКУДА');
+      };
+      document.getElementById('setToMap').onclick = () => {
+        activeTarget = 'to';
+        alert('Нажмите на карту, чтобы выбрать точку КУДА');
+      };
+      document.getElementById('fromInput').onfocus = () => activeTarget = 'from';
+      document.getElementById('toInput').onfocus = () => activeTarget = 'to';
 
-          if (userMarker) map.removeLayer(userMarker);
-          userMarker = L.circleMarker([lat, lng], {
-            radius: 9,
-            fillColor: "#1a73e8",
-            color: "#ffffff",
-            weight: 3,
-            opacity: 1,
-            fillOpacity: 1
-          }).addTo(map).bindPopup("Вы здесь");
-
-          if (!document.getElementById('fromInput').value) {
-            reverseGeocode(lat, lng);
-          }
-        },
-        function() {
-          if (!isAuto) alert("Разрешите доступ к геолокации в настройках браузера.");
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-
-    function reverseGeocode(lat, lng) {
-      const nomHost = "nominatim." + "openstreetmap." + "org/reverse";
-      const url = `${proto}${nomHost}?format=json&lat=${lat}&lon=${lng}&accept-language=ru`;
-      fetch(url)
-        .then(r => r.json())
-        .then(data => {
+      async function reverseGeocode(lat, lng) {
+        try {
+          const res = await fetch(`${nomHost}reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ru`);
+          const data = await res.json();
           if (data && data.address) {
-            const road = data.address.road || data.address.pedestrian || "";
-            const house = data.address.house_number ? ", " + data.address.house_number : "";
-            const city = data.address.city || data.address.town || data.address.village || "";
-            const label = road ? `${city ? city + ', ' : ''}${road}${house}` : `Мое местоположение (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-            setPoint('from', lat, lng, label);
+            const road = data.address.road || data.address.pedestrian || data.address.suburb || '';
+            const house = data.address.house_number || '';
+            const city = data.address.city || data.address.town || data.address.village || '';
+            const shortAddr = [city, road, house].filter(Boolean).join(', ');
+            return shortAddr || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
           }
-        })
-        .catch(() => {});
-    }
-
-    function searchAddress(query, type) {
-      clearTimeout(searchTimer);
-      const box = document.getElementById(type === 'from' ? 'sugFrom' : 'sugTo');
-      if (query.trim().length < 3) {
-        box.style.display = 'none';
-        return;
+        } catch (e) {}
+        return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
       }
 
-      searchTimer = setTimeout(() => {
-        const nomHost = "nominatim." + "openstreetmap." + "org/search";
+      async function forwardGeocode(query) {
+        try {
+          const res = await fetch(`${nomHost}search?format=json&q=${encodeURIComponent(query + ', Приднестровье')}&limit=1`);
+          const data = await res.json();
+          if (data && data.length > 0) {
+            return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      async function calculateRoute() {
+        if (!fromCoords || !toCoords) {
+          currentPrice = selectedTariff.base;
+          document.getElementById('priceDisplay').textContent = `${currentPrice} Руб.`;
+          return;
+        }
+        if (routeLine) map.removeLayer(routeLine);
+
+        try {
+          const url = `${osrmHost}route/v1/driving/${fromCoords[1]},${fromCoords[0]};${toCoords[1]},${toCoords[0]}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data.routes && data.routes.length > 0) {
+            const route = data.routes[0];
+            distanceKm = route.distance / 1000;
+            const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+            routeLine = L.polyline(coords, { color: '#22c55e', weight: 5 }).addTo(map);
+            map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+          } else {
+            distanceKm = (map.distance(fromCoords, toCoords) / 1000) * 1.3;
+            routeLine = L.polyline([fromCoords, toCoords], { color: '#22c55e', weight: 4, dashArray: '6,6' }).addTo(map);
+          }
+        } catch (e) {
+          distanceKm = (map.distance(fromCoords, toCoords) / 1000) * 1.3;
+        }
+
+        currentPrice = Math.round(selectedTariff.base + distanceKm * selectedTariff.km);
+        document.getElementById('priceDisplay').textContent = `${currentPrice} Руб. (${distanceKm.toFixed(1)} км)`;
+      }
+
+      map.on('click', async (e) => {
+        const { lat, lng } = e.latlng;
+        const addr = await reverseGeocode(lat, lng);
+        if (activeTarget === 'from') {
+          fromCoords = [lat, lng];
+          document.getElementById('fromInput').value = addr;
+          if (fromMarker) map.removeLayer(fromMarker);
+          fromMarker = L.marker(fromCoords).addTo(map).bindPopup('Откуда').openPopup();
+          activeTarget = 'to';
+        } else {
+          toCoords = [lat, lng];
+          document.getElementById('toInput').value = addr;
+          if (toMarker) map.removeLayer(toMarker);
+          toMarker = L.marker(toCoords).addTo(map).bindPopup('Куда').openPopup();
+          activeTarget = 'from';
+        }
+        calculateRoute();
+      });
+
+      document.getElementById('fromInput').addEventListener('change', async (e) => {
+        const coords = await forwardGeocode(e.target.value);
+        if (coords) {
+          fromCoords = coords;
+          if (fromMarker) map.removeLayer(fromMarker);
+          fromMarker = L.marker(fromCoords).addTo(map);
+          map.setView(fromCoords, 15);
+          calculateRoute();
+        }
+      });
+
+      document.getElementById('toInput').addEventListener('change', async (e) => {
+        const coords = await forwardGeocode(e.target.value);
+        if (coords) {
+          toCoords = coords;
+          if (toMarker) map.removeLayer(toMarker);
+          toMarker = L.marker(toCoords).addTo(map);
+          calculateRoute();
+        }
+      });
+
+      document.getElementById('locateBtn').onclick = () => {
+        if (!navigator.geolocation) return alert('Геолокация не поддерживается');
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          fromCoords = [pos.coords.latitude, pos.coords.longitude];
+          map.setView(fromCoords, 16);
+          if (fromMarker) map.removeLayer(fromMarker);
+          fromMarker = L.marker(fromCoords).addTo(map);
+          document.getElementById('fromInput').value = await reverseGeocode(fromCoords[0], fromCoords[1]);
+          activeTarget = 'to';
+          calculateRoute();
+        }, () => alert('Разрешите доступ к геолокации'));
+      };
+
+      function selectTariff(cardId) {
+        document.querySelectorAll('.tariff-card').forEach(c => c.classList.remove('active'));
+        const el = document.getElementById(cardId);
+        el.classList.add('active');
+        selectedTariff = { name: el.dataset.name, base: parseInt(el.dataset.base), km: parseInt(el.dataset.km) };
+        document.getElementById('btnLabel').textContent = selectedTariff.name === 'Такси' ? 'Вызвать такси' : 'Вызвать курьера';
+        calculateRoute();
+      }
+
+      document.getElementById('tariffTaxi').onclick = () => selectTariff('tariffTaxi');
+      document.getElementById('tariffCourier').onclick = () => selectTariff('tariffCourier');
+
+      document.getElementById('submitOrderBtn').onclick = async () => {
+        const from = document.getElementById('fromInput').value.trim();
+        const to = document.getElementById('toInput').value.trim();
+        const phone = document.getElementById('phoneInput').value.trim();
+        const time = document.getElementById('timeSelect').value;
+        const payment = document.getElementById('paySelect').value;
+
+        if (!from || !to || !phone) return alert('Заполните все поля: Откуда, Куда и Телефон!');
+
+        const btn = document.getElementById('submitOrderBtn');
+        btn.disabled = true;
+        document.getElementById('btnLabel').textContent = 'Отправка...';
+
+        try {
+          const docRef = await addDoc(collection(db, "comenzi"), {
+            from, to, phone, tariff: selectedTariff.name, time, payment,
+            price: currentPrice, distance: distanceKm.toFixed(1),
+            status: "pending", createdAt: serverTimestamp()
+          });
+          activeOrderId = docRef.id;
+          document.getElementById('orderForm').style.display = 'none';
+          document.getElementById('statusCard').style.display = 'block';
+          document.getElementById('statusRoute').textContent = `Маршрут: ${from} → ${to}`;
+          document.getElementById('statusPrice').textContent = `Стоимость: ${currentPrice} Руб.`;
+
+          onSnapshot(doc(db, "comenzi", docRef.id), (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.status === 'accepted') {
+              document.getElementById('statusTitle').textContent = '✅ Водитель принял заказ!';
+              document.getElementById('statusDriver').innerHTML = `<strong>Авто:</strong> ${d.carModel || 'Уточняется'}<br><strong>Госномер:</strong> ${d.carPlate || '—'}<br><strong>Прибудет через:</strong> ${d.eta || '5'} мин.`;
+            } else if (d.status === 'cancelled') resetForm();
+          });
+        } catch (err) {
+          alert('Ошибка: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          document.getElementById('btnLabel').textContent = selectedTariff.name === 'Такси' ? 'Вызвать такси' : 'Вызвать курьера';
+        }
+      };
+
+      document.getElementById('cancelOrderBtn').onclick = async () => {
+                if (activeOrderId) await updateDoc(doc(db, "comenzi", activeOrderId), { status: 'cancelled' });
+        resetForm();
+      };
+
+      function resetForm() {
+        activeOrderId = null;
+        document.getElementById('statusCard').style.display = 'none';
+        document.getElementById('orderForm').style.display = 'block';
+      }
+    };
+    document.body.appendChild(lJs);
+  </script>
+</body>
+</html>
+
+
