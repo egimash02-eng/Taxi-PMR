@@ -151,13 +151,15 @@
         const { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } = await import(fbBase + 'firebase-firestore.js');
 
         const firebaseConfig = {
-            apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-            authDomain: "taxi-pnr.firebaseapp." + "com",
-            projectId: "taxi-pnr",
-            storageBucket: "taxi-pnr.firebasestorage." + "app",
-            messagingSenderId: "965343805815",
-            appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-        };
+  apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
+    authDomain: "taxi-pnr.firebaseapp." + "com",
+
+  projectId: "taxi-pnr",
+  storageBucket: "taxi-pnr.firebasestorage.app",
+  messagingSenderId: "965343805815",
+  appId: "1:965343805815:web:d56f9e554f5d39f0aca172",
+  measurementId: "G-P35FCFP7VB"
+};
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -169,7 +171,8 @@
                 return;
             }
             map = L.map('map', { zoomControl: false }).setView([46.8316, 29.4711], 15);
-            const tileUrl = 'https://{s}.basemaps.cartocdn.' + 'com/dark_all/{z}/{x}/{y}@2x.png';
+            const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
             L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
             const boltArrow = L.divIcon({
