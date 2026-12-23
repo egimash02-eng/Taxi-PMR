@@ -355,7 +355,14 @@
             document.getElementById('stepBtn').textContent = 'AM AJUNS LA CLIENT';
             document.getElementById('statusText').textContent = isOnline ? 'Online — Caut comenzi' : 'Offline';
         }
-    </script>
+    
+        document.body.appendChild(lJs);
+  </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
 </body>
 </html>
  
