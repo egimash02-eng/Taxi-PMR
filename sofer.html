@@ -133,29 +133,30 @@
             <button class="btn-main" onclick="saveCar()">SALVEAZĂ</button>
         </div>
     </div>
+
     <script>
         const lCss = document.createElement('link');
         lCss.rel = 'stylesheet';
-        lCss.href = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz');
+        lCss.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css';
         document.head.appendChild(lCss);
+
         const lJs = document.createElement('script');
-        lJs.src = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM=');
+        lJs.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
         document.head.appendChild(lJs);
     </script>
+
     <script type="module">
-        const { initializeApp } = await import(atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC43LjEvZmlyZWJhc2UtYXBwLmpz'));
-        const { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } = await import(atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC43LjEvZmlyZWJhc2UtZmlyZXN0b3JlLmpz'));
+        const fbBase = 'https://www.gstatic.' + 'com/firebasejs/10.7.1/';
+        const { initializeApp } = await import(fbBase + 'firebase-app.js');
+        const { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } = await import(fbBase + 'firebase-firestore.js');
 
         const firebaseConfig = {
-                apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
-
+            apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
             authDomain: "taxi-pnr.firebaseapp." + "com",
             projectId: "taxi-pnr",
             storageBucket: "taxi-pnr.firebasestorage." + "app",
             messagingSenderId: "965343805815",
             appId: "1:965343805815:web:d56f9e554f5d39f0aca172"
-
-
         };
 
         const app = initializeApp(firebaseConfig);
@@ -163,17 +164,20 @@
 
         let map, driverMarker;
         function initMap() {
-            if (typeof L === 'undefined') return setTimeout(initMap, 200);
+            if (typeof L === 'undefined') {
+                setTimeout(initMap, 200);
+                return;
+            }
             map = L.map('map', { zoomControl: false }).setView([46.8316, 29.4711], 15);
-            L.tileLayer(atob('aHR0cHM6Ly97c30uYmFzZW1hcHMuY2FydG9jZG4uY29tL2RhcmtfYWxsL3t6fS97eH0ve3l9QDJ4LnBuZw=='), {
-                maxZoom: 19
-            }).addTo(map);
+            const tileUrl = 'https://{s}.basemaps.cartocdn.' + 'com/dark_all/{z}/{x}/{y}@2x.png';
+            L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
             const boltArrow = L.divIcon({
                 className: '',
-                html: `<div style="width:36px;height:36px;background:#34d186;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(52,209,134,0.8);"><div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #000;transform:translateY(-1px);"></div></div>`,
+                html: '<div style="width:36px;height:36px;background:#34d186;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(52,209,134,0.8);"><div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #000;transform:translateY(-1px);"></div></div>',
                 iconSize: new L.Point(36, 36),
-                iconAnchor: new L.Point(18, 18)
+
+                iconAnchor: [18, 18]
             });
 
             driverMarker = L.marker([46.8316, 29.4711], { icon: boltArrow }).addTo(map);
@@ -186,3 +190,167 @@
                 }, () => {}, { enableHighAccuracy: true });
             }
         }
+        initMap();
+
+        let isOnline = false;
+              let unsubscribeOrders = null;
+        let currentOrderId = null;
+        let currentOrderData = null;
+        let selectedEta = 5;
+        let tripStage = 0;
+        let ignoredOrders = new Set();
+
+        function loadCar() {
+            const model = localStorage.getItem('driver_car_model') || '';
+            const plate = localStorage.getItem('driver_car_plate') || '';
+            if (model || plate) {
+                document.getElementById('carLabel').textContent = '🚗 ' + model + ' (' + plate + ')';
+                document.getElementById('carModelInput').value = model;
+                document.getElementById('carPlateInput').value = plate;
+            }
+        }
+        loadCar();
+
+        window.openCarModal = () => {
+            document.getElementById('carModal').style.display = 'flex';
+        };
+
+        window.saveCar = () => {
+            const model = document.getElementById('carModelInput').value.trim();
+            const plate = document.getElementById('carPlateInput').value.trim();
+            localStorage.setItem('driver_car_model', model);
+            localStorage.setItem('driver_car_plate', plate);
+            loadCar();
+            document.getElementById('carModal').style.display = 'none';
+        };
+
+        window.selectEta = (mins, btn) => {
+            selectedEta = mins;
+            document.querySelectorAll('.eta-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        };
+
+        window.toggleOnline = () => {
+            isOnline = !isOnline;
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const btn = document.getElementById('toggleOnlineBtn');
+
+            if (isOnline) {
+                dot.classList.add('online');
+                text.textContent = 'Online — Caut comenzi';
+                btn.textContent = 'IEȘI OFFLINE';
+                btn.classList.add('offline-mode');
+                startListening();
+            } else {
+                dot.classList.remove('online');
+                text.textContent = 'Offline';
+                btn.textContent = 'INTRĂ ONLINE';
+                btn.classList.remove('offline-mode');
+                if (unsubscribeOrders) unsubscribeOrders();
+                if (tripStage === 0) {
+                    document.getElementById('orderCard').style.display = 'none';
+                }
+            }
+        };
+
+        function startListening() {
+            const q = query(collection(db, "comenzi"), where("status", "==", "pending"));
+            unsubscribeOrders = onSnapshot(q, (snapshot) => {
+                if (tripStage > 0) return;
+                let foundOrder = null;
+                snapshot.forEach((docSnap) => {
+                    if (!ignoredOrders.has(docSnap.id) && !foundOrder) {
+                        foundOrder = { id: docSnap.id, ...docSnap.data() };
+                    }
+                });
+
+                if (foundOrder) {
+                    currentOrderId = foundOrder.id;
+                    currentOrderData = foundOrder;
+                    showOrderCard(foundOrder);
+                } else {
+                    document.getElementById('orderCard').style.display = 'none';
+                }
+            });
+        }
+
+        function showOrderCard(order) {
+            document.getElementById('orderService').textContent = (order.serviciu || order.service || 'TAXI').toUpperCase();
+            document.getElementById('orderPrice').textContent = (order.pret || order.price || 0) + ' ₽';
+            document.getElementById('orderFrom').textContent = order.plecare || order.from || '-';
+            document.getElementById('orderTo').textContent = order.destinatie || order.to || '-';
+            document.getElementById('orderMeta').textContent = (order.plata || order.payment || 'Numerar') + (order.telefon ? ' • ' + order.telefon : '');
+            document.getElementById('orderCard').style.display = 'block';
+        }
+
+        window.ignoreOrder = () => {
+            if (currentOrderId) ignoredOrders.add(currentOrderId);
+            document.getElementById('orderCard').style.display = 'none';
+            currentOrderId = null;
+        };
+
+        window.acceptOrder = async () => {
+            if (!currentOrderId) return;
+            const model = localStorage.getItem('driver_car_model') || 'Auto Taxi';
+            const plate = localStorage.getItem('driver_car_plate') || '';
+
+            await updateDoc(doc(db, "comenzi", currentOrderId), {
+                status: "accepted",
+                eta: selectedEta,
+                soferMasina: (model + ' ' + plate).trim()
+            });
+
+            tripStage = 1;
+            document.getElementById('etaBlock').style.display = 'none';
+            document.getElementById('newOrderActions').style.display = 'none';
+            document.getElementById('activeTripActions').style.display = 'flex';
+            document.getElementById('toggleOnlineBtn').style.display = 'none';
+            document.getElementById('statusText').textContent = 'În drum spre client';
+        };
+
+        window.openYandexNav = () => {
+            if (!currentOrderData) return;
+            const target = tripStage === 1
+                ? (currentOrderData.plecare || currentOrderData.from || '')
+                : (currentOrderData.destinatie || currentOrderData.to || '');
+            const yandexBase = 'https://yandex.' + 'ru/maps/?text=';
+            window.open(yandexBase + encodeURIComponent('Бендеры ' + target), '_blank');
+        };
+
+        window.nextTripStep = async () => {
+            if (!currentOrderId) return;
+            const stepBtn = document.getElementById('stepBtn');
+
+            if (tripStage === 1) {
+                await updateDoc(doc(db, "comenzi", currentOrderId), { status: "arrived" });
+                tripStage = 2;
+                stepBtn.textContent = 'ÎNCEPE CURSA';
+                document.getElementById('statusText').textContent = 'Așteaptă clientul';
+            } else if (tripStage === 2) {
+                await updateDoc(doc(db, "comenzi", currentOrderId), { status: "in_progress" });
+                tripStage = 3;
+                stepBtn.textContent = 'FINALIZEAZĂ CURSA';
+                document.getElementById('statusText').textContent = 'În cursă';
+            } else if (tripStage === 3) {
+                await updateDoc(doc(db, "comenzi", currentOrderId), { status: "completed" });
+                resetAfterTrip();
+            }
+        };
+
+        function resetAfterTrip() {
+            tripStage = 0;
+            currentOrderId = null;
+            currentOrderData = null;
+            document.getElementById('orderCard').style.display = 'none';
+            document.getElementById('etaBlock').style.display = 'block';
+            document.getElementById('newOrderActions').style.display = 'flex';
+            document.getElementById('activeTripActions').style.display = 'none';
+            document.getElementById('toggleOnlineBtn').style.display = 'block';
+            document.getElementById('stepBtn').textContent = 'AM AJUNS LA CLIENT';
+            document.getElementById('statusText').textContent = isOnline ? 'Online — Caut comenzi' : 'Offline';
+        }
+    </script>
+</body>
+</html>
+ 
