@@ -207,3 +207,17 @@
                     <button class="btn-eta" onclick="acceptOrder('${o.id}', 7)">✅ 7 мин</button>
                     <button class="btn-eta" onclick="acceptOrder('${o.id}', 10)">✅ 10 мин</button>
                   </div>
+                                </div>
+            ` : `
+              <button class="btn-nav" onclick="openMap('${(o.punctA || '').replace(/'/g, "\\'")}')">🗺 Навигатор</button>
+              <button class="btn-done" onclick="finishOrder('${o.id}')">✅ Завершить</button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+  });
+</script>
+</body>
+</html>
+
