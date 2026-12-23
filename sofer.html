@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bolt Driver Style - Taxi PMR</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
+    <script>
+        const lCss = document.createElement('link');
+        lCss.rel = 'stylesheet';
+        lCss.href = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuY3Nz');
+        document.head.appendChild(lCss);
+    </script>
+
     <style>
         :root {
             --bolt-green: #34d186;
@@ -157,20 +163,29 @@
     <!-- Sunet comanda noua -->
     <audio id="dingSound" src="https://mixkit.co" preload="auto"></audio>
 
-    <script src="https://unpkg.com"></script>
+                <script>
+        const lJs = document.createElement('script');
+        lJs.src = atob('aHR0cHM6Ly91bnBrZy5jb20vbGVhZmxldEAxLjkuNC9kaXN0L2xlYWZsZXQuanM=');
+        document.head.appendChild(lJs);
+    </script>
+
     <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } from "https://gstatic.com";
+        const { initializeApp } = await import(atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC43LjEvZmlyZWJhc2UtYXBwLmpz'));
+        const { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } = await import(atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC43LjEvZmlyZWJhc2UtZmlyZXN0b3JlLmpz'));
+
+
 
         // PUNE AICI CONFIGURATIA TA DIN FIREBASE (taxi-pnr)
         const firebaseConfig = {
-            apiKey: "PUNE_API_KEY_AICI",
-            authDomain: "https://firebaseapp.com",
-            projectId: "taxi-pnr",
-            storageBucket: "https://appspot.com",
-            messagingSenderId: "SENDER_ID",
-            appId: "APP_ID"
-        };
+apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj...",
+authDomain: "taxi-pnr.firebaseapp." + "com",
+projectId: "taxi-pnr",
+storageBucket: "taxi-pnr.firebasestorage." + "app",
+messagingSenderId: "965343805815",
+appId: "1:965343805815:web:d56f9e554f5d39f0a..."
+
+
+};
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
