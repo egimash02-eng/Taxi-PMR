@@ -1,4 +1,5 @@
 {
+  "id": "/Taxi-PMR/sofer.html",
   "name": "Dispecerat Șoferi PMR",
   "short_name": "Șoferi PMR",
   "start_url": "./sofer.html",
@@ -8,9 +9,9 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "icon-sofer.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "icon-driver.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }
