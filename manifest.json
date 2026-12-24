@@ -1,16 +1,17 @@
 {
-  "name": "Такси ПМР",
-  "short_name": "Такси ПМР",
+  "id": "client-pmr-app",
+  "name": "Taxi PMR",
+  "short_name": "Taxi PMR",
   "start_url": "./index.html",
+  "scope": "./index.html",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#ffffff",
+  "theme_color": "#ffcc00",
   "icons": [
     {
-      "src": "icon-client.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "./icon-client.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }
