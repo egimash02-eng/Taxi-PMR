@@ -9,11 +9,13 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #121518; color: #fff; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
         #map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background: #161a1d; }
-        .top-bar { position: relative; z-index: 10; margin: 12px; padding: 12px 16px; background: rgba(24, 28, 32, 0.95); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); border: 1px solid #2a3036; }
-        .status-badge { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
-        .dot { width: 12px; height: 12px; border-radius: 50%; background: #ff4d4d; }
+        .top-bar { position: relative; z-index: 10; margin: 12px; padding: 10px 14px; background: rgba(24, 28, 32, 0.95); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); border: 1px solid #2a3036; }
+        .status-badge { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: #ff4d4d; flex-shrink: 0; }
         .dot.online { background: #34d186; box-shadow: 0 0 10px #34d186; }
-        .car-btn { background: #252a30; color: #fff; border: 1px solid #384048; padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .car-btn { display: flex; align-items: center; gap: 8px; background: #252a30; color: #fff; border: 1px solid #384048; padding: 6px 12px 6px 6px; border-radius: 24px; font-size: 13px; font-weight: 500; cursor: pointer; max-width: 200px; }
+        .car-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nav-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #343b44; flex-shrink: 0; }
         .bottom-panel { position: absolute; bottom: 0; left: 0; width: 100%; z-index: 10; background: #181c20; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 16px 20px 28px; box-shadow: 0 -4px 25px rgba(0,0,0,0.6); border-top: 1px solid #2a3036; }
         .handle { width: 40px; height: 4px; background: #3a4149; border-radius: 2px; margin: 0 auto 16px; }
         .btn-main { width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; text-transform: uppercase; background: #34d186; color: #000; }
@@ -31,21 +33,39 @@
         .btn-nav { flex: 1; padding: 14px; background: #ffcc00; color: #000; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
         .btn-accept { flex: 2; padding: 14px; background: #34d186; color: #000; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
         .btn-cancel { padding: 14px; background: #323840; color: #ff6b6b; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
         .modal-box { background: #1e2329; width: 100%; max-width: 360px; padding: 24px; border-radius: 20px; border: 1px solid #343b44; }
-        .modal-box h3 { margin-bottom: 16px; font-size: 18px; }
-        .modal-box input { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #3a424d; background: #14181c; color: #fff; font-size: 15px; }
+        .modal-box h3 { margin-bottom: 16px; font-size: 18px; text-align: center; }
+        .modal-box input[type="text"] { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #3a424d; background: #14181c; color: #fff; font-size: 15px; }
+        .photo-upload-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
+        .photo-preview { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid #34d186; background: #14181c; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; }
+        .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-btn { background: #2a3038; color: #34d186; border: 1px solid #34d186; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        #blockedOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #121518; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+        #blockedOverlay h2 { color: #ff4d4d; font-size: 24px; margin: 16px 0 10px; }
+        #blockedOverlay p { color: #9aa5b1; font-size: 15px; line-height: 1.5; }
     </style>
 </head>
 <body>
+    <div id="blockedOverlay">
+        <div style="font-size: 64px;">🚫</div>
+        <h2>CONT BLOCAT</h2>
+        <p>Accesul tău în aplicația Taxi PMR a fost suspendat de către administrator pentru încălcarea regulamentului.</p>
+        <p style="margin-top: 12px; font-size: 13px; color: #6c7785;">Contactează dispeceratul pentru detalii.</p>
+    </div>
+
     <div id="map"></div>
     <div class="top-bar">
         <div class="status-badge">
             <div class="dot" id="statusDot"></div>
             <span id="statusText">Offline</span>
         </div>
-        <button class="car-btn" id="carLabel" onclick="openCarModal()">👤 Setează profil șofer</button>
+        <button class="car-btn" id="carBtn" onclick="openCarModal()">
+            <img id="navAvatar" class="nav-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%238e98a4'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="">
+            <span id="carLabel">Setează profil</span>
+        </button>
     </div>
+
     <div class="bottom-panel">
         <div class="handle"></div>
         <div class="order-card" id="orderCard">
@@ -76,9 +96,17 @@
         </div>
         <button class="btn-main" id="toggleOnlineBtn" onclick="toggleOnline()">INTRĂ ONLINE</button>
     </div>
+
     <div class="modal" id="carModal">
         <div class="modal-box">
             <h3>Profil Șofer & Mașină</h3>
+            <div class="photo-upload-wrap">
+                <div class="photo-preview" id="photoPreviewBox">👤</div>
+                <label class="photo-btn">
+                    📷 Alege Poză Șofer
+                    <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)">
+                </label>
+            </div>
             <input type="text" id="driverNameInput" placeholder="Numele tău (ex: Ion Popescu)">
             <input type="text" id="carModelInput" placeholder="Model mașină (ex: Toyota Prius Alb)">
             <input type="text" id="carPlateInput" placeholder="Număr (ex: T 123 AB)">
@@ -133,31 +161,77 @@
         }
         initMap();
 
-        let isOnline = false, unsubscribeOrders = null, currentOrderId = null, currentOrderData = null;
+        let isOnline = false, isBlocked = false, unsubscribeOrders = null, unsubscribeDriverDoc = null;
+        let currentOrderId = null, currentOrderData = null;
         let selectedEta = 5, tripStage = 0, ignoredOrders = new Set();
         let currentShiftId = null, shiftStartTime = null, shiftHeartbeat = null;
+        let tempPhotoBase64 = localStorage.getItem('driver_photo') || '';
 
-                function getDriverProfile() {
+        window.handlePhotoSelect = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 200;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+                    else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    tempPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('photoPreviewBox').innerHTML = `<img src="${tempPhotoBase64}">`;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function getDriverProfile() {
             return {
                 name: localStorage.getItem('driver_name') || '',
                 model: localStorage.getItem('driver_car_model') || '',
-                plate: localStorage.getItem('driver_car_plate') || ''
+                plate: localStorage.getItem('driver_car_plate') || '',
+                photo: localStorage.getItem('driver_photo') || ''
             };
+        }
+
+        function watchDriverBlockStatus(plate) {
+            if (!plate) return;
+            if (unsubscribeDriverDoc) unsubscribeDriverDoc();
+            const docId = plate.replace(/\s+/g, '_');
+            unsubscribeDriverDoc = onSnapshot(doc(db, "soferi", docId), (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    isBlocked = !!data.blocat;
+                    document.getElementById('blockedOverlay').style.display = isBlocked ? 'flex' : 'none';
+                    if (isBlocked && isOnline) {
+                        window.toggleOnline(true);
+                    }
+                }
+            });
         }
 
         function loadCar() {
             const p = getDriverProfile();
+            if (p.photo) {
+                document.getElementById('navAvatar').src = p.photo;
+                document.getElementById('photoPreviewBox').innerHTML = `<img src="${p.photo}">`;
+            }
             if (p.name || p.model || p.plate) {
-                document.getElementById('carLabel').textContent = '🚗 ' + (p.name || 'Șofer') + ' • ' + p.plate;
+                document.getElementById('carLabel').textContent = (p.name || 'Șofer') + ' • ' + p.plate;
                 document.getElementById('driverNameInput').value = p.name;
                 document.getElementById('carModelInput').value = p.model;
                 document.getElementById('carPlateInput').value = p.plate;
+                watchDriverBlockStatus(p.plate);
             } else { openCarModal(); }
         }
         loadCar();
 
         window.openCarModal = () => { document.getElementById('carModal').style.display = 'flex'; };
-        window.saveCar = () => {
+        window.saveCar = async () => {
             const name = document.getElementById('driverNameInput').value.trim();
             const model = document.getElementById('carModelInput').value.trim();
             const plate = document.getElementById('carPlateInput').value.trim().toUpperCase();
@@ -165,7 +239,9 @@
             localStorage.setItem('driver_name', name);
             localStorage.setItem('driver_car_model', model);
             localStorage.setItem('driver_car_plate', plate);
+            if (tempPhotoBase64) localStorage.setItem('driver_photo', tempPhotoBase64);
             loadCar();
+            await updateDriverStatusInDb(isOnline);
             document.getElementById('carModal').style.display = 'none';
         };
 
@@ -178,16 +254,22 @@
         async function updateDriverStatusInDb(onlineState) {
             const p = getDriverProfile();
             if (!p.plate) return;
-            await setDoc(doc(db, "soferi", p.plate.replace(/\s+/g, '_')), {
-                nume: p.name || 'Necunoscut', model: p.model || '-', numar: p.plate,
-                status: onlineState ? 'Online' : 'Offline', ultimaActivitate: Date.now()
-            }, { merge: true });
+            const payload = {
+                nume: p.name || 'Necunoscut',
+                model: p.model || '-',
+                numar: p.plate,
+                status: onlineState ? 'Online' : 'Offline',
+                ultimaActivitate: Date.now()
+            };
+            if (p.photo) payload.poza = p.photo;
+            await setDoc(doc(db, "soferi", p.plate.replace(/\s+/g, '_')), payload, { merge: true });
         }
 
-        window.toggleOnline = async () => {
+        window.toggleOnline = async (forceOffline = false) => {
+            if (isBlocked && !forceOffline) return;
             const p = getDriverProfile();
-            if (!isOnline && (!p.name || !p.model || !p.plate)) { openCarModal(); return; }
-            isOnline = !isOnline;
+            if (!isOnline && !forceOffline && (!p.name || !p.model || !p.plate)) { openCarModal(); return; }
+            isOnline = forceOffline ? false : !isOnline;
             const dot = document.getElementById('statusDot');
             const text = document.getElementById('statusText');
             const btn = document.getElementById('toggleOnlineBtn');
@@ -228,7 +310,7 @@
         function startListening() {
             const q = query(collection(db, "comenzi"), where("status", "==", "pending"));
             unsubscribeOrders = onSnapshot(q, (snapshot) => {
-                if (tripStage > 0) return;
+                if (tripStage > 0 || isBlocked) return;
                 let foundOrder = null;
                 snapshot.forEach((docSnap) => { if (!ignoredOrders.has(docSnap.id) && !foundOrder) foundOrder = { id: docSnap.id, ...docSnap.data() }; });
                 if (foundOrder) {
@@ -246,7 +328,7 @@
         window.ignoreOrder = () => { if (currentOrderId) ignoredOrders.add(currentOrderId); document.getElementById('orderCard').style.display = 'none'; currentOrderId = null; };
 
         window.acceptOrder = async () => {
-            if (!currentOrderId) return;
+            if (!currentOrderId || isBlocked) return;
             tripStage = 1;
             const p = getDriverProfile();
             await updateDoc(doc(db, "comenzi", currentOrderId), {
