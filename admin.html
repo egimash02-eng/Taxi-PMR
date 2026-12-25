@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxi PMR - Panou Administrator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #0f1215; color: #f1f5f9; min-height: 100vh; padding-bottom: 40px; }
+        #loginOverlay { position: fixed; inset: 0; background: #0f1215; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { background: #181c22; padding: 28px; border-radius: 20px; width: 100%; max-width: 360px; border: 1px solid #2b323c; text-align: center; }
+        .login-box h2 { margin-bottom: 8px; color: #34d186; }
+        .login-box p { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #333c48; background: #101318; color: #fff; font-size: 16px; margin-bottom: 14px; text-align: center; }
+        .login-box button { width: 100%; padding: 14px; border-radius: 12px; border: none; background: #34d186; color: #000; font-weight: 700; font-size: 16px; cursor: pointer; }
+        .header { background: #181c22; padding: 16px 20px; border-bottom: 1px solid #282f39; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .header h1 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
+        .live-dot { width: 10px; height: 10px; background: #34d186; border-radius: 50%; box-shadow: 0 0 8px #34d186; }
+        .filters { display: flex; gap: 8px; }
+        .filter-btn { background: #232931; color: #cbd5e1; border: 1px solid #333c48; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .filter-btn.active { background: #34d186; color: #000; border-color: #34d186; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .kpi-card { background: #181c22; padding: 16px; border-radius: 16px; border: 1px solid #282f39; }
+        .kpi-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+        .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: #fff; }
+        .kpi-value.green { color: #34d186; }
+        .section-title { font-size: 17px; font-weight: 700; margin: 20px 0 12px; }
+        .drivers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 28px; }
+        .driver-card { background: #181c22; border: 1px solid #282f39; border-radius: 16px; padding: 16px; }
+        .driver-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .driver-name { font-size: 16px; font-weight: 700; }
+        .driver-car { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge.online { background: rgba(52, 209, 134, 0.15); color: #34d186; border: 1px solid #34d186; }
+        .badge.offline { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+        .driver-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #12151a; padding: 10px; border-radius: 12px; text-align: center; }
+        .d-stat-val { font-size: 15px; font-weight: 700; color: #fff; }
+        .d-stat-lbl { font-size: 11px; color: #8e98a4; margin-top: 2px; }
+        .table-wrap { background: #181c22; border-radius: 16px; border: 1px solid #282f39; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #242b35; font-size: 13px; }
+        th { background: #14181e; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 11px; }
+        .status-pill { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; }
+        .st-completed { background: rgba(52, 209, 134, 0.2); color: #34d186; }
+        .st-pending { background: rgba(255, 204, 0, 0.2); color: #ffcc00; }
+        .st-active { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+        .st-canceled { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+    </style>
+</head>
+<body>
+    <div id="loginOverlay">
+        <div class="login-box">
+            <h2>Taxi PMR Admin</h2>
+            <p>Introdu parola de administrator</p>
+            <input type="password" id="adminPassInput" placeholder="Parola...">
+            <button onclick="checkAdminPass()">INTRĂ ÎN PANOU</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1><span class="live-dot"></span> Taxi PMR — Control Flotă</h1>
+        <div class="filters">
+            <button class="filter-btn active" onclick="setFilter('today', this)">Azi</button>
+            <button class="filter-btn" onclick="setFilter('week', this)">7 Zile</button>
+            <button class="filter-btn" onclick="setFilter('all', this)">Tot timpul</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Încasări</div><div class="kpi-value green" id="kpiMoney">0 ₽</div></div>
+            <div class="kpi-card"><div class="kpi-label">Curse Finalizate</div><div class="kpi-value" id="kpiTrips">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Timp Lucrat Flotă</div><div class="kpi-value" id="kpiTime">0h 0m</div></div>
+            <div class="kpi-card"><div class="kpi-label">Șoferi Online</div><div class="kpi-value green" id="kpiOnline">0</div></div>
+        </div>
+
+        <div class="section-title">🚕 Șoferi, Mașini & Timp Lucrat</div>
+        <div class="drivers-grid" id="driversContainer"></div>
+
+        <div class="section-title">📋 Istoric Complet Comenzi</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data / Ora</th>
+                        <th>Șofer & Mașină</th>
+                        <th>Rută (De la → Până la)</th>
+                        <th>Client / Plată</th>
+                        <th>Preț</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASS = "admin2026";
+        if (sessionStorage.getItem('taxi_admin_auth') === 'true') {
+            document.getElementById('loginOverlay').style.display = 'none';
+        }
+        function checkAdminPass() {
+            if (document.getElementById('adminPassInput').value === ADMIN_PASS) {
+                sessionStorage.setItem('taxi_admin_auth', 'true');
+                document.getElementById('loginOverlay').style.display = 'none';
+            } else { alert('Parolă greșită!'); }
+        }
+    </script>
+
+    <script type="module">
+        const fbBase = 'https://www.gstatic.' + 'com/firebasejs/10.7.1/';
+        const { initializeApp } = await import(fbBase + 'firebase-app.js');
+        const { getFirestore, collection, onSnapshot } = await import(fbBase + 'firebase-firestore.js');
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4R7aj4rQH2nAm6H2Vh6Ac8iF88Mj5OO8",
+            authDomain: "taxi-pnr.firebaseapp." + "com",
+            projectId: "taxi-pnr",
+            storageBucket: "taxi-pnr.firebasestorage.app",
+            messagingSenderId: "965343805815",
+            appId: "1:965343805815:web:d56f9e554f5d39f0aca172",
+            measurementId: "G-P35FCFP7VB"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let allOrders = new Array(), allShifts = new Array(), allDriversStatus = {}, currentPeriod = 'today';
+
+        window.setFilter = (period, btn) => {
+            currentPeriod = period;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDashboard();
+        };
+
+        function getStartTimestamp(period) {
+            const now = new Date();
+            if (period === 'today') return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            if (period === 'week') return now.getTime() - (7 * 24 * 60 * 60 * 1000);
+            return 0;
+        }
+
+        function extractTimestamp(item) {
+            if (item.completedAt) return item.completedAt;
+            if (item.acceptedAt) return item.acceptedAt;
+            if (item.startTime) return item.startTime;
+            if (item.createdAt && item.createdAt.seconds) return item.createdAt.seconds * 1000;
+            if (typeof item.createdAt === 'number') return item.createdAt;
+            return Date.now();
+        }
+
+        function formatDuration(mins) {
+            return Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+        }
+
+        function formatDate(ts) {
+            const d = new Date(ts);
+            return d.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit' }) + ' ' +
+                   d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        onSnapshot(collection(db, "comenzi"), (snap) => {
+            allOrders = new Array();
+            snap.forEach(doc => allOrders.push({ id: doc.id, ...doc.data() }));
+            renderDashboard();
+        });
+
+        onSnapshot(collection(db, "ture_soferi"), (snap) => {
+            allShifts = new Array();
+            snap.forEach(doc => allShifts.push({ id: doc.id, ...doc.data() }));
+            renderDashboard();
+        });
+
+        onSnapshot(collection(db, "soferi"), (snap) => {
+            allDriversStatus = {};
+            snap.forEach(doc => { const d = doc.data(); if (d.numar) allDriversStatus[d.numar] = d; });
+            renderDashboard();
+        });
+
+        function renderDashboard() {
+            const minTs = getStartTimestamp(currentPeriod);
+            const filteredOrders = allOrders.filter(o => extractTimestamp(o) >= minTs).sort((a, b) => extractTimestamp(b) - extractTimestamp(a));
+            const filteredShifts = allShifts.filter(s => (s.startTime || 0) >= minTs);
+
+            let totalMoney = 0, completedTrips = 0, totalMinutes = 0;
+            const driverMap = {};
+
+            Object.values(allDriversStatus).forEach(d => {
+                const key = d.numar || d.nume;
+                driverMap[key] = { nume: d.nume || 'Șofer', model: d.model || '-', numar: d.numar || '-', status: d.status || 'Offline', curse: 0, bani: 0, minute: 0 };
+            });
+
+            filteredShifts.forEach(s => {
+                const key = s.masinaNumar || s.soferNume || 'Necunoscut';
+                if (!driverMap[key]) driverMap[key] = { nume: s.soferNume || 'Șofer', model: s.masinaModel || '-', numar: s.masinaNumar || '-', status: 'Offline', curse: 0, bani: 0, minute: 0 };
+                const mins = Number(s.durataMinute || 0);
+                driverMap[key].minute += mins;
+                totalMinutes += mins;
+            });
+
+            filteredOrders.forEach(o => {
+                if (o.status === 'completed') {
+                    const price = Number(o.pret || o.price || 0);
+                    totalMoney += price;
+                    completedTrips++;
+                    const key = o.masinaNumar || o.soferMasina || o.soferNume || 'Nealocat';
+                    if (!driverMap[key]) driverMap[key] = { nume: o.soferNume || 'Șofer', model: o.masinaModel || o.soferMasina || '-', numar: o.masinaNumar || '-', status: 'Offline', curse: 0, bani: 0, minute: 0 };
+                    driverMap[key].curse++;
+                    driverMap[key].bani += price;
+                }
+            });
+
+            document.getElementById('kpiMoney').textContent = totalMoney + ' ₽';
+            document.getElementById('kpiTrips').textContent = completedTrips;
+            document.getElementById('kpiTime').textContent = formatDuration(totalMinutes);
+            document.getElementById('kpiOnline').textContent = Object.values(allDriversStatus).filter(d => d.status === 'Online').length;
+
+            const dContainer = document.getElementById('driversContainer');
+            dContainer.innerHTML = '';
+            const dList = Object.values(driverMap);
+            if (dList.length === 0) {
+                dContainer.textContent = 'Nicio activitate înregistrată.';
+            } else {
+                dList.forEach(d => {
+                    const card = document.createElement('div');
+                    card.className = 'driver-card';
+                    const top = document.createElement('div');
+                    top.className = 'driver-top';
+                    const info = document.createElement('div');
+                    const nDiv = document.createElement('div');
+                    nDiv.className = 'driver-name';
+                    nDiv.textContent = '👤 ' + d.nume;
+                    const cDiv = document.createElement('div');
+                    cDiv.className = 'driver-car';
+                    cDiv.textContent = '🚗 ' + d.model + ' • ' + d.numar;
+                    info.append(nDiv, cDiv);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge ' + (d.status === 'Online' ? 'online' : 'offline');
+                    badge.textContent = d.status;
+                    top.append(info, badge);
+
+                    const stats = document.createElement('div');
+                    stats.className = 'driver-stats';
+                    const items = Array.of(
+                        Array.of(d.curse, 'Curse', '#fff'),
+                        Array.of(formatDuration(d.minute), 'Timp lucrat', '#fff'),
+                        Array.of(d.bani + ' ₽', 'Încasări', '#34d186')
+                    );
+                    items.forEach(pair => {
+                        const box = document.createElement('div');
+                        const v = document.createElement('div');
+                        v.className = 'd-stat-val';
+                        v.style.color = pair.at(2);
+                        v.textContent = pair.at(0);
+                        const l = document.createElement('div');
+                        l.className = 'd-stat-lbl';
+                        l.textContent = pair.at(1);
+                        box.append(v, l);
+                        stats.appendChild(box);
+                    });
+
+                    card.append(top, stats);
+                    dContainer.appendChild(card);
+                });
+            }
+
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            const statusMap = {
+                'completed': Array.of('Finalizată', 'st-completed'),
+                'pending': Array.of('În așteptare', 'st-pending'),
+                'accepted': Array.of('Acceptată', 'st-active'),
+                'arrived': Array.of('La client', 'st-active'),
+                'in_progress': Array.of('În cursă', 'st-active'),
+                'canceled': Array.of('Anulată', 'st-canceled')
+            };
+
+            filteredOrders.forEach(o => {
+                const tr = document.createElement('tr');
+                const tdDate = document.createElement('td');
+                tdDate.textContent = formatDate(extractTimestamp(o));
+
+                const tdDriver = document.createElement('td');
+                tdDriver.textContent = o.soferNume ? (o.soferNume + ' (' + (o.masinaModel || '') + ' ' + (o.masinaNumar || '') + ')') : (o.soferMasina || 'Nealocat');
+
+                const tdRoute = document.createElement('td');
+                tdRoute.textContent = (o.plecare || o.from || '-') + ' → ' + (o.destinatie || o.to || '-');
+
+                const tdClient = document.createElement('td');
+                tdClient.textContent = (o.telefon || '-') + ' • ' + (o.plata || o.payment || 'Numerar');
+
+                const tdPrice = document.createElement('td');
+                tdPrice.style.color = '#34d186';
+                tdPrice.style.fontWeight = '700';
+                tdPrice.textContent = (o.pret || o.price || 0) + ' ₽';
+
+                const tdStatus = document.createElement('td');
+                const pill = document.createElement('span');
+                const st = statusMap[o.status] || Array.of(o.status || '-', 'st-pending');
+                pill.className = 'status-pill ' + st.at(1);
+                pill.textContent = st.at(0);
+                tdStatus.appendChild(pill);
+
+                tr.append(tdDate, tdDriver, tdRoute, tdClient, tdPrice, tdStatus);
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
