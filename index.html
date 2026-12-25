@@ -137,7 +137,8 @@
 
   <div class="header">
     <h1>Моя поездка</h1>
-    <div class="badge">Весь ПМР</div>
+    <div class="badge">Вся Молдова</div>
+
   </div>
 
   <div id="map"></div>
@@ -277,7 +278,8 @@
 
       async function reverseGeocode(lat, lng) {
         try {
-          const res = await fetch(`${nomHost}reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ru`);
+                const res = await fetch(`${nomHost}reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ro,ru&addressdetails=1`);
+
           const data = await res.json();
           if (data && data.address) {
             const road = data.address.road || data.address.pedestrian || data.address.suburb || '';
@@ -292,7 +294,8 @@
 
       async function forwardGeocode(query) {
         try {
-          const res = await fetch(`${nomHost}search?format=json&q=${encodeURIComponent(query + ', Приднестровье')}&limit=1`);
+                const res = await fetch(`${nomHost}search?format=json&q=${encodeURIComponent(query)}&countrycodes=md&accept-language=ro,ru&addressdetails=1&limit=5`);
+
           const data = await res.json();
           if (data && data.length > 0) {
             return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
