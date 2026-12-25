@@ -458,6 +458,15 @@
       }
     };
     document.body.appendChild(lJs);
+      window.addEventListener('load', () => {
+  setTimeout(() => {
+    const locateBtn = document.getElementById('locateBtn');
+    if (locateBtn) {
+      locateBtn.click();
+    }
+  }, 800);
+});
+
   </script>
   <script>
   if ('serviceWorker' in navigator) {
