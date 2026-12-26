@@ -369,7 +369,151 @@
                 stepBtn.textContent = 'AM AJUNS LA CLIENT';
                 document.getElementById('statusText').textContent = isOnline ? 'Online — Caut comenzi' : 'Offline';
             }
-        };
+        }
+            <script>
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+        const lCss = document.createElement('link');
+        lCss.rel = 'stylesheet';
+        lCss.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(lCss);
+        const lJs = document.createElement('script');
+        lJs.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
+        document.head.appendChild(lJs);
+
+        let tempPhotoBase64 = localStorage.getItem('driver_photo') || '';
+        function openCarModal() {
+            document.getElementById('carModal').style.display = 'flex';
+        }
+        function handlePhotoSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 200;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+                    else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    tempPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('photoPreviewBox').innerHTML = `<img src="${tempPhotoBase64}">`;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function getDriverProfile() {
+            return {
+                name: localStorage.getItem('driver_name') || '',
+                model: localStorage.getItem('driver_car_model') || '',
+                plate: localStorage.getItem('driver_car_plate') || '',
+                photo: localStorage.getItem('driver_photo') || ''
+            };
+        }
+        function loadCar() {
+            const p = getDriverProfile();
+            if (p.photo) {
+                document.getElementById('navAvatar').src = p.photo;
+                document.getElementById('photoPreviewBox').innerHTML = `<img src="${p.photo}">`;
+            }
+            if (p.name || p.model || p.plate) {
+                document.getElementById('carLabel').textContent = (p.name || 'Șofer') + ' • ' + p.plate;
+                document.getElementById('driverNameInput').value = p.name;
+                document.getElementById('carModelInput').value = p.model;
+                document.getElementById('carPlateInput').value = p.plate;
+                if (window.watchDriverBlockStatus) window.watchDriverBlockStatus(p.plate);
+            } else { openCarModal(); }
+        }
+        async function saveCar() {
+            const name = document.getElementById('driverNameInput').value.trim();
+            const model = document.getElementById('carModelInput').value.trim();
+            const plate = document.getElementById('carPlateInput').value.trim().toUpperCase();
+            if (!name || !model || !plate) { alert('Completează numele, modelul mașinii și numărul!'); return; }
+            localStorage.setItem('driver_name', name);
+            localStorage.setItem('driver_car_model', model);
+            localStorage.setItem('driver_car_plate', plate);
+            if (tempPhotoBase64) localStorage.setItem('driver_photo', tempPhotoBase64);
+            document.getElementById('carModal').style.display = 'none';
+            loadCar();
+            if (window.updateDriverStatusInDb) await window.updateDriverStatusInDb(false);
+        }
+        loadCar();
     </script>
+    <script>
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+        const lCss = document.createElement('link');
+        lCss.rel = 'stylesheet';
+        lCss.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(lCss);
+        const lJs = document.createElement('script');
+        lJs.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
+        document.head.appendChild(lJs);
+
+        let tempPhotoBase64 = localStorage.getItem('driver_photo') || '';
+        function openCarModal() {
+            document.getElementById('carModal').style.display = 'flex';
+        }
+        function handlePhotoSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 200;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+                    else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    tempPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('photoPreviewBox').innerHTML = `<img src="${tempPhotoBase64}">`;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function getDriverProfile() {
+            return {
+                name: localStorage.getItem('driver_name') || '',
+                model: localStorage.getItem('driver_car_model') || '',
+                plate: localStorage.getItem('driver_car_plate') || '',
+                photo: localStorage.getItem('driver_photo') || ''
+            };
+        }
+        function loadCar() {
+            const p = getDriverProfile();
+            if (p.photo) {
+                document.getElementById('navAvatar').src = p.photo;
+                document.getElementById('photoPreviewBox').innerHTML = `<img src="${p.photo}">`;
+            }
+            if (p.name || p.model || p.plate) {
+                document.getElementById('carLabel').textContent = (p.name || 'Șofer') + ' • ' + p.plate;
+                document.getElementById('driverNameInput').value = p.name;
+                document.getElementById('carModelInput').value = p.model;
+                document.getElementById('carPlateInput').value = p.plate;
+                if (window.watchDriverBlockStatus) window.watchDriverBlockStatus(p.plate);
+            } else { openCarModal(); }
+        }
+        async function saveCar() {
+            const name = document.getElementById('driverNameInput').value.trim();
+            const model = document.getElementById('carModelInput').value.trim();
+            const plate = document.getElementById('carPlateInput').value.trim().toUpperCase();
+            if (!name || !model || !plate) { alert('Completează numele, modelul mașinii și numărul!'); return; }
+            localStorage.setItem('driver_name', name);
+            localStorage.setItem('driver_car_model', model);
+            localStorage.setItem('driver_car_plate', plate);
+            if (tempPhotoBase64) localStorage.setItem('driver_photo', tempPhotoBase64);
+            document.getElementById('carModal').style.display = 'none';
+            loadCar();
+            if (window.updateDriverStatusInDb) await window.updateDriverStatusInDb(false);
+        }
+        loadCar();
+    </script>
+
 </body>
 </html>
